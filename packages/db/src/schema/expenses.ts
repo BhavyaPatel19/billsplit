@@ -7,6 +7,7 @@ import {
   index,
   integer,
   jsonb,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -18,10 +19,21 @@ import {
 } from "drizzle-orm/pg-core";
 import { groups, participants } from "./groups.js";
 import { recurringExpenses } from "./recurring.js";
+import { tsvector } from "./types.js";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 /** Money in minor units. JS numbers are exact up to 2^53, far above any bill. */
 const cents = () => bigint({ mode: "number" });
+
+/** A small fixed set for monthly insights; bills default to "other". */
+export const expenseCategory = pgEnum("expense_category", [
+  "groceries",
+  "rent",
+  "utilities",
+  "dining",
+  "transport",
+  "other",
+]);
 
 /**
  * An expense is a stable identity; its content lives in immutable versions. Editing creates a
@@ -72,12 +84,25 @@ export const expenseVersions = pgTable(
       .notNull()
       .references(() => participants.id),
     totalCents: cents().notNull(),
+    category: expenseCategory().notNull().default("other"),
     /** The validated request (items, splits, adjustments); the split engine recomputes from it. */
     input: jsonb().notNull(),
+    /**
+     * Description plus item names, for archive search. 'simple' config: no stemming or stop
+     * words, so merchant names and non-English items match as typed.
+     */
+    search: tsvector()
+      .notNull()
+      .generatedAlwaysAs(
+        sql`to_tsvector('simple'::regconfig, description || ' ' || coalesce(jsonb_path_query_array(input, '$.items[*].name')::text, ''))`,
+      ),
     createdBy: uuid().references(() => participants.id, { onDelete: "set null" }),
     createdAt,
   },
-  (t) => [unique("expense_versions_expense_version_uq").on(t.expenseId, t.version)],
+  (t) => [
+    unique("expense_versions_expense_version_uq").on(t.expenseId, t.version),
+    index("expense_versions_search_idx").using("gin", t.search),
+  ],
 );
 
 /** Per-person result of a version: what they paid and what their share is. Drives balances. */

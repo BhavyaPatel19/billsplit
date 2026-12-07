@@ -233,6 +233,7 @@ export function toSummary(
     id: expense.id,
     version: version.version,
     description: version.description,
+    category: version.category,
     currency: version.currency,
     spentOn: version.spentOn,
     payerId: resolver.resolve(version.payerId),
