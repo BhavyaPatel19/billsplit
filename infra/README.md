@@ -12,6 +12,8 @@ Everything BillSplit needs on AWS, as Terraform. One ARM EC2 host runs the Docke
 | S3, ECR, CloudWatch Logs, SSM, SNS |     < 2 |
 | **Total**                          | **~20** |
 
+CloudWatch alarms and custom metrics stay inside the free tier (10 of each): six alarms (status check, CPU, memory, disk, app health, backup) and four custom metrics (memory and disk from the CloudWatch agent, `AppHealthy` and `BackupSucceeded` from the host's ops timers in [infra/ops](ops)). What each alarm means and what to do: [docs/runbook.md](../docs/runbook.md).
+
 Plus Claude usage for receipt OCR (about $0.02 per receipt) and a domain if you buy one (~$10/year). The budget alarm defaults to $25.
 
 ## Hostname without buying a domain

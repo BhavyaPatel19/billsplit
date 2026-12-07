@@ -127,6 +127,7 @@ jobs:
           COMPOSE_B64=$(base64 -w0 docker/compose.prod.yml)
           CADDY_B64=$(base64 -w0 docker/Caddyfile)
           ENV_B64=$(base64 -w0 deploy.env)
+          OPS_B64=$(tar -czf - -C infra ops | base64 -w0)
           rm -f deploy.env
 
           cat > script.sh <<EOF
@@ -135,6 +136,9 @@ jobs:
           echo '${COMPOSE_B64}' | base64 -d > /opt/billsplit/compose.prod.yml
           echo '${CADDY_B64}'   | base64 -d > /opt/billsplit/Caddyfile
           umask 077 && echo '${ENV_B64}' | base64 -d > /opt/billsplit/.env
+          # Ops timers: health probe and nightly backup (infra/ops).
+          rm -rf /opt/billsplit/ops && echo '${OPS_B64}' | base64 -d | tar -xzf - -C /opt/billsplit
+          bash /opt/billsplit/ops/install.sh
           cd /opt/billsplit
           aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
           docker compose -f compose.prod.yml --env-file .env pull --quiet

@@ -85,6 +85,18 @@ variable "cpu_alarm_threshold" {
   default     = 80
 }
 
+variable "memory_alarm_threshold" {
+  description = "Host memory used (%) that triggers the memory alarm after 15 minutes."
+  type        = number
+  default     = 90
+}
+
+variable "disk_alarm_threshold" {
+  description = "Root volume used (%) that triggers the disk alarm."
+  type        = number
+  default     = 85
+}
+
 variable "monthly_budget_usd" {
   description = "AWS Budgets monthly cost limit; alerts at 80% actual and 100% forecasted."
   type        = number

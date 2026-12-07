@@ -86,6 +86,19 @@ data "aws_iam_policy_document" "instance" {
     ]
     resources = ["arn:aws:logs:${local.region}:${local.account_id}:log-group:/${local.name}/*"]
   }
+
+  # CloudWatch agent (memory, disk) and the ops timers (health probe, backup heartbeat).
+  # PutMetricData has no resource ARNs; the namespace condition is the scope.
+  statement {
+    sid       = "PutMetrics"
+    actions   = ["cloudwatch:PutMetricData"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "cloudwatch:namespace"
+      values   = ["CWAgent", local.metrics_namespace]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "instance" {
