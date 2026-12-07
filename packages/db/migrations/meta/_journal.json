@@ -89,8 +89,15 @@
     {
       "idx": 12,
       "version": "7",
-      "when": 1796683723187,
-      "tag": "0012_multi_currency",
+      "when": 1796683528382,
+      "tag": "0012_search_insights",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796684485085,
+      "tag": "0013_multi_currency",
       "breakpoints": true
     }
   ]

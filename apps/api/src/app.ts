@@ -24,6 +24,7 @@ import { activityRoutes } from "./routes/activity.js";
 import { claimRoutes } from "./routes/claims.js";
 import { healthRoutes } from "./routes/health.js";
 import { householdRoutes } from "./routes/household.js";
+import { insightRoutes } from "./routes/insights.js";
 import { expenseRoutes } from "./routes/expenses.js";
 import { fxRoutes } from "./routes/fx.js";
 import { groupRoutes } from "./routes/groups.js";
@@ -34,6 +35,7 @@ import { metaRoutes } from "./routes/meta.js";
 import { pantryRoutes } from "./routes/pantry.js";
 import { receiptRoutes } from "./routes/receipts.js";
 import { reportRoutes } from "./routes/report.js";
+import { searchRoutes } from "./routes/search.js";
 import { recurringRoutes } from "./routes/recurring.js";
 
 export interface AppDeps {
@@ -134,6 +136,8 @@ export function createApp({
   app.route("/", householdRoutes(db));
   app.route("/", pantryRoutes(db, notifier));
   app.route("/", reportRoutes(db));
+  app.route("/", searchRoutes(db));
+  app.route("/", insightRoutes(db));
   app.route("/", inviteRoutes(db));
   app.route("/", activityRoutes(db));
   app.route("/", receiptRoutes(db, storage, jobs, env, claimEvents));

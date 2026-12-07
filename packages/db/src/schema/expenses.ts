@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   numeric,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -19,10 +20,21 @@ import {
 } from "drizzle-orm/pg-core";
 import { groups, participants } from "./groups.js";
 import { recurringExpenses } from "./recurring.js";
+import { tsvector } from "./types.js";
 
 const createdAt = timestamp({ withTimezone: true }).notNull().defaultNow();
 /** Money in minor units. JS numbers are exact up to 2^53, far above any bill. */
 const cents = () => bigint({ mode: "number" });
+
+/** A small fixed set for monthly insights; bills default to "other". */
+export const expenseCategory = pgEnum("expense_category", [
+  "groceries",
+  "rent",
+  "utilities",
+  "dining",
+  "transport",
+  "other",
+]);
 
 /**
  * The FX snapshot of an amount entered in another currency than the group's. All null when it
@@ -94,6 +106,7 @@ export const expenseVersions = pgTable(
       .notNull()
       .references(() => participants.id),
     totalCents: cents().notNull(),
+    category: expenseCategory().notNull().default("other"),
     /**
      * The validated request (items, splits, adjustments) in the original currency; the split
      * engine recomputes the per-item breakdown from it.
@@ -102,12 +115,22 @@ export const expenseVersions = pgTable(
     /** Total in `originalCurrency` minor units, when the bill was in another currency. */
     originalTotalCents: cents(),
     ...fxColumns(),
+    /**
+     * Description plus item names, for archive search. 'simple' config: no stemming or stop
+     * words, so merchant names and non-English items match as typed.
+     */
+    search: tsvector()
+      .notNull()
+      .generatedAlwaysAs(
+        sql`to_tsvector('simple'::regconfig, description || ' ' || coalesce(jsonb_path_query_array(input, '$.items[*].name')::text, ''))`,
+      ),
     createdBy: uuid().references(() => participants.id, { onDelete: "set null" }),
     createdAt,
   },
   (t) => [
     unique("expense_versions_expense_version_uq").on(t.expenseId, t.version),
     ...fxChecks("expense_versions", t),
+    index("expense_versions_search_idx").using("gin", t.search),
   ],
 );
 

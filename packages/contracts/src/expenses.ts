@@ -87,8 +87,22 @@ export const AdjustmentInputSchema = z.object({
 });
 export type AdjustmentInput = z.infer<typeof AdjustmentInputSchema>;
 
+/** Fixed categories for monthly insights. Mirrors the `expense_category` enum in the database. */
+export const EXPENSE_CATEGORIES = [
+  "groceries",
+  "rent",
+  "utilities",
+  "dining",
+  "transport",
+  "other",
+] as const;
+export const ExpenseCategorySchema = z.enum(EXPENSE_CATEGORIES);
+export type ExpenseCategory = z.infer<typeof ExpenseCategorySchema>;
+
 export const ExpenseInputSchema = z.object({
   description: z.string().trim().min(1, "Describe the expense").max(120),
+  /** Defaults to "other". */
+  category: ExpenseCategorySchema.optional(),
   /** ISO date; defaults to today. */
   spentOn: z.iso.date().optional(),
   payerId: ParticipantId,
@@ -130,6 +144,7 @@ export const ExpenseSummarySchema = z.object({
   id: z.uuid(),
   version: z.int().min(1),
   description: z.string(),
+  category: ExpenseCategorySchema,
   /** The group's currency; `totalCents` and the shares are in it. */
   currency: CurrencySchema,
   spentOn: z.iso.date(),

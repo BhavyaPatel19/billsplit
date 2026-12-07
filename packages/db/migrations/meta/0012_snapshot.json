@@ -1,5 +1,5 @@
 {
-  "id": "7b13c6eb-e7f9-4cd3-8db6-941eec2198d2",
+  "id": "02389ac8-c081-4365-b76e-893a5d3a4e1c",
   "prevId": "8414b4c4-4d81-4d51-a93c-58e3bf5b84ae",
   "version": "7",
   "dialect": "postgresql",
@@ -1233,41 +1233,29 @@
           "primaryKey": false,
           "notNull": true
         },
+        "category": {
+          "name": "category",
+          "type": "expense_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'other'"
+        },
         "input": {
           "name": "input",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
         },
-        "original_total_cents": {
-          "name": "original_total_cents",
-          "type": "bigint",
+        "search": {
+          "name": "search",
+          "type": "tsvector",
           "primaryKey": false,
-          "notNull": false
-        },
-        "original_currency": {
-          "name": "original_currency",
-          "type": "char(3)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fx_rate": {
-          "name": "fx_rate",
-          "type": "numeric(24, 12)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fx_source": {
-          "name": "fx_source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fx_as_of": {
-          "name": "fx_as_of",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true,
+          "generated": {
+            "as": "to_tsvector('simple'::regconfig, description || ' ' || coalesce(jsonb_path_query_array(input, '$.items[*].name')::text, ''))",
+            "type": "stored"
+          }
         },
         "created_by": {
           "name": "created_by",
@@ -1283,7 +1271,23 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "expense_versions_search_idx": {
+          "name": "expense_versions_search_idx",
+          "columns": [
+            {
+              "expression": "search",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "expense_versions_expense_id_expenses_id_fk": {
           "name": "expense_versions_expense_id_expenses_id_fk",
@@ -1337,16 +1341,7 @@
         }
       },
       "policies": {},
-      "checkConstraints": {
-        "expense_versions_fx_rate_positive": {
-          "name": "expense_versions_fx_rate_positive",
-          "value": "\"expense_versions\".\"fx_rate\" is null or \"expense_versions\".\"fx_rate\" > 0"
-        },
-        "expense_versions_fx_complete": {
-          "name": "expense_versions_fx_complete",
-          "value": "(\"expense_versions\".\"original_currency\" is null) = (\"expense_versions\".\"fx_rate\" is null)"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.expenses": {
@@ -1531,76 +1526,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.fx_rates": {
-      "name": "fx_rates",
-      "schema": "",
-      "columns": {
-        "base": {
-          "name": "base",
-          "type": "char(3)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "quote": {
-          "name": "quote",
-          "type": "char(3)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "day": {
-          "name": "day",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rate": {
-          "name": "rate",
-          "type": "numeric(24, 12)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "as_of": {
-          "name": "as_of",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "fetched_at": {
-          "name": "fetched_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "fx_rates_base_quote_day_pk": {
-          "name": "fx_rates_base_quote_day_pk",
-          "columns": [
-            "base",
-            "quote",
-            "day"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "fx_rates_rate_positive": {
-          "name": "fx_rates_rate_positive",
-          "value": "\"fx_rates\".\"rate\" > 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.settlements": {
       "name": "settlements",
       "schema": "",
@@ -1641,36 +1566,6 @@
           "type": "char(3)",
           "primaryKey": false,
           "notNull": true
-        },
-        "original_amount_cents": {
-          "name": "original_amount_cents",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "original_currency": {
-          "name": "original_currency",
-          "type": "char(3)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fx_rate": {
-          "name": "fx_rate",
-          "type": "numeric(24, 12)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fx_source": {
-          "name": "fx_source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "fx_as_of": {
-          "name": "fx_as_of",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
         },
         "note": {
           "name": "note",
@@ -1808,14 +1703,6 @@
         "settlements_distinct_parties": {
           "name": "settlements_distinct_parties",
           "value": "\"settlements\".\"from_id\" <> \"settlements\".\"to_id\""
-        },
-        "settlements_fx_rate_positive": {
-          "name": "settlements_fx_rate_positive",
-          "value": "\"settlements\".\"fx_rate\" is null or \"settlements\".\"fx_rate\" > 0"
-        },
-        "settlements_fx_complete": {
-          "name": "settlements_fx_complete",
-          "value": "(\"settlements\".\"original_currency\" is null) = (\"settlements\".\"fx_rate\" is null)"
         }
       },
       "isRLSEnabled": false
@@ -2960,6 +2847,16 @@
           "primaryKey": false,
           "notNull": false
         },
+        "search": {
+          "name": "search",
+          "type": "tsvector",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "to_tsvector('simple'::regconfig, coalesce(ocr->>'merchant', '') || ' ' || coalesce(jsonb_path_query_array(ocr, '$.items[*].description')::text, ''))",
+            "type": "stored"
+          }
+        },
         "error": {
           "name": "error",
           "type": "text",
@@ -3022,6 +2919,21 @@
           "isUnique": false,
           "concurrently": false,
           "method": "btree",
+          "with": {}
+        },
+        "receipts_search_idx": {
+          "name": "receipts_search_idx",
+          "columns": [
+            {
+              "expression": "search",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
           "with": {}
         }
       },
@@ -3262,6 +3174,18 @@
     }
   },
   "enums": {
+    "public.expense_category": {
+      "name": "expense_category",
+      "schema": "public",
+      "values": [
+        "groceries",
+        "rent",
+        "utilities",
+        "dining",
+        "transport",
+        "other"
+      ]
+    },
     "public.participant_role": {
       "name": "participant_role",
       "schema": "public",

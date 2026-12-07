@@ -85,6 +85,7 @@ export async function writeVersion(
       expenseId: args.expenseId,
       version: args.version,
       description: stored.description,
+      category: stored.category ?? "other",
       currency: args.currency,
       spentOn: stored.spentOn!,
       payerId: stored.payerId,

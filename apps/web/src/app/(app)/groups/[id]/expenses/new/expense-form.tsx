@@ -9,6 +9,7 @@ import {
   FxQuoteSchema,
   HouseholdSplitSchema,
   RecurringExpenseSchema,
+  type ExpenseCategory,
   type FxSnapshot,
   type ProrationBasis,
   type GroupDetail,
@@ -21,6 +22,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api, ApiClientError } from "@/lib/api-client";
+import { CATEGORY_OPTIONS } from "@/lib/insights";
 import {
   evaluateDraft,
   evenPercents,
@@ -319,6 +321,20 @@ export function ExpenseForm({
               />
             </label>
           </div>
+          <label className="flex flex-col gap-1.5 text-sm font-medium sm:max-w-xs">
+            Category
+            <select
+              className={inputClass}
+              value={draft.category ?? "other"}
+              onChange={(e) => set({ category: e.target.value as ExpenseCategory })}
+            >
+              {CATEGORY_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
           {initialReceipt ? null : (
             <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
               <label className="flex flex-col gap-1.5 text-sm font-medium">

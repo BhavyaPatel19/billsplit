@@ -18,6 +18,7 @@ const expense = (
   id,
   version: 1,
   description,
+  category: "other",
   currency: "USD",
   spentOn,
   payerId: A,
