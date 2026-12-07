@@ -5,15 +5,18 @@ import { schema, type Db } from "@billsplit/db";
 import {
   BalancesResponseSchema,
   CreateSettlementBodySchema,
+  ExpenseBodySchema,
   ExpenseDetailSchema,
-  ExpenseInputSchema,
   ExpenseListResponseSchema,
   SettlementListResponseSchema,
   SettlementSchema,
   type Settlement,
 } from "@billsplit/contracts";
+import { cents, convertCents, currencyDigits, SplitError } from "@billsplit/split-engine";
 import { recordActivity } from "../lib/activity.js";
+import { foreignOf, fxColumns, originalAndFx, resolveCurrency } from "../lib/currency.js";
 import { writeVersion } from "../lib/expense-writes.js";
+import type { FxRates } from "../fx.js";
 import type { Notifier } from "../notifications.js";
 import { requireMembership } from "../lib/authorize.js";
 import { badRequest, forbidden, notFound } from "../lib/errors.js";
@@ -26,6 +29,7 @@ import {
   toDetail,
   toSummary,
 } from "../lib/ledger.js";
+import { todayUtc } from "../lib/schedule.js";
 import { validate } from "../lib/validate.js";
 import { requireSession, type SessionVariables } from "../middleware/session.js";
 
@@ -43,7 +47,7 @@ function idempotencyKey(c: Ctx): string | null {
   return key;
 }
 
-export function expenseRoutes(db: Db, notifier: Notifier) {
+export function expenseRoutes(db: Db, notifier: Notifier, fx: FxRates) {
   const router = new Hono<{ Variables: SessionVariables }>();
   router.use("/groups/:id/expenses", requireSession);
   router.use("/groups/:id/expenses/*", requireSession);
@@ -86,21 +90,23 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
       tags: ["expenses"],
       summary: "Add an expense",
       description:
-        "Items carry their own split (equal, exact, percent such as a 10% bite, or shares). Tax, tip, fees and discounts are allocated proportionally to what each person had unless stated otherwise. Send an Idempotency-Key header to make retries safe.",
+        "Items carry their own split (equal, exact, percent such as a 10% bite, or shares). Tax, tip, fees and discounts are allocated proportionally to what each person had unless stated otherwise. Amounts may be in another currency (`currency`): the bill is split in that currency, then its total is converted once into the group's currency with the reference rate for `spentOn` (or `fxRate` if given) and shared out in proportion, so the shares still add up exactly. The rate is stored with the expense and never changes. Send an Idempotency-Key header to make retries safe.",
       responses: {
         201: { description: "Created", content: json(ExpenseDetailSchema) },
         200: { description: "Replay of an earlier request with the same Idempotency-Key" },
         400: { description: "Invalid split" },
+        422: { description: "No reference rate for that currency; send `fxRate`" },
+        503: { description: "The exchange-rate source is down; retry or send `fxRate`" },
       },
     }),
-    validate("json", ExpenseInputSchema),
+    validate("json", ExpenseBodySchema),
     async (c) => {
       const { group, me } = await requireMembership(
         db,
         c.get("session")!.user.id,
         c.req.param("id"),
       );
-      const body = c.req.valid("json");
+      const { currency, fxRate, ...body } = c.req.valid("json");
       const key = idempotencyKey(c);
 
       const replay = async () => {
@@ -119,6 +125,12 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
       if (earlier) return earlier;
 
       const resolver = await ParticipantResolver.forGroup(db, group.id);
+      const foreign = await resolveCurrency(fx, {
+        groupCurrency: group.currency,
+        currency: currency ?? group.currency,
+        fxRate,
+        day: body.spentOn ?? todayUtc(),
+      });
       try {
         const { expenseId, activityId } = await db.transaction(async (tx) => {
           const [expense] = await tx
@@ -130,6 +142,7 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
             version: 1,
             body,
             currency: group.currency,
+            foreign,
             actorId: me.id,
             active: resolver.active,
           });
@@ -176,9 +189,11 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
     describeRoute({
       tags: ["expenses"],
       summary: "Edit an expense (creates a new version)",
+      description:
+        "Without `currency` the amounts stay in the expense's current currency. If that is unchanged and no `fxRate` is sent, the new version keeps the earlier version's rate, so an edit never moves balances because market rates moved.",
       responses: { 200: { description: "OK", content: json(ExpenseDetailSchema) } },
     }),
-    validate("json", ExpenseInputSchema),
+    validate("json", ExpenseBodySchema),
     async (c) => {
       const { group, me } = await requireMembership(
         db,
@@ -188,12 +203,22 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
       const [current] = await loadExpenses(db, group.id, c.req.param("expenseId"));
       if (!current) throw notFound("Expense not found");
       const resolver = await ParticipantResolver.forGroup(db, group.id);
+      const { currency, fxRate, ...body } = c.req.valid("json");
+      const previous = foreignOf(current.version);
+      const foreign = await resolveCurrency(fx, {
+        groupCurrency: current.version.currency,
+        currency: currency ?? previous?.currency ?? current.version.currency,
+        fxRate,
+        day: body.spentOn ?? todayUtc(),
+        previous,
+      });
       const activityId = await db.transaction(async (tx) => {
         const written = await writeVersion(tx, {
           expenseId: current.expense.id,
           version: current.version.version + 1,
-          body: c.req.valid("json"),
+          body,
           currency: current.version.currency,
+          foreign,
           actorId: me.id,
           active: resolver.active,
         });
@@ -285,6 +310,7 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
     toId: r.resolve(s.toId),
     amountCents: s.amountCents,
     currency: s.currency,
+    ...originalAndFx(s, s.originalAmountCents),
     note: s.note,
     createdAt: s.createdAt.toISOString(),
   });
@@ -319,8 +345,12 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
       tags: ["settlements"],
       summary: "Record a payment",
       description:
-        "Money moves outside BillSplit (Venmo, Zelle, cash); this records it. Send an Idempotency-Key header to make retries safe.",
-      responses: { 201: { description: "Recorded", content: json(SettlementSchema) } },
+        "Money moves outside BillSplit (Venmo, Zelle, cash); this records it. A payment in another currency (`currency`) is converted into the group's currency with today's reference rate (or `fxRate`), and the rate is stored with it. Send an Idempotency-Key header to make retries safe.",
+      responses: {
+        201: { description: "Recorded", content: json(SettlementSchema) },
+        422: { description: "No reference rate for that currency; send `fxRate`" },
+        503: { description: "The exchange-rate source is down; retry or send `fxRate`" },
+      },
     }),
     validate("json", CreateSettlementBodySchema),
     async (c) => {
@@ -353,6 +383,29 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
       const earlier = await replay();
       if (earlier) return earlier;
 
+      const foreign = await resolveCurrency(fx, {
+        groupCurrency: group.currency,
+        currency: body.currency ?? group.currency,
+        fxRate: body.fxRate,
+        day: todayUtc(),
+      });
+      let amountCents = body.amountCents;
+      if (foreign) {
+        try {
+          amountCents = convertCents(
+            cents(body.amountCents),
+            foreign.snapshot.rate,
+            currencyDigits(foreign.currency),
+            currencyDigits(group.currency),
+          );
+        } catch (err) {
+          if (err instanceof SplitError) throw badRequest(err.message, { code: err.code });
+          throw err;
+        }
+        if (amountCents <= 0)
+          throw badRequest(`That is less than the smallest amount in ${group.currency}`);
+      }
+
       try {
         const { row, activityId } = await db.transaction(async (tx) => {
           const [inserted] = await tx
@@ -361,8 +414,10 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
               groupId: group.id,
               fromId: body.fromId,
               toId: body.toId,
-              amountCents: body.amountCents,
+              amountCents,
               currency: group.currency,
+              originalAmountCents: foreign ? body.amountCents : null,
+              ...fxColumns(foreign),
               note: body.note ?? null,
               createdBy: me.id,
               idempotencyKey: key,
@@ -377,7 +432,7 @@ export function expenseRoutes(db: Db, notifier: Notifier) {
             data: {
               fromId: body.fromId,
               toId: body.toId,
-              amountCents: body.amountCents,
+              amountCents,
               currency: group.currency,
             },
           });

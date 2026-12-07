@@ -12,6 +12,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
+import { safeNext as toSafeNext } from "@/lib/safe-next";
 import { cleanTotpCode } from "@/lib/totp";
 
 const LoginSchema = z.object({
@@ -41,7 +42,7 @@ export function LoginForm({
   } = useForm<LoginValues>({ resolver: zodResolver(LoginSchema) });
 
   // Only allow same-site redirects.
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  const safeNext = toSafeNext(next, "/dashboard");
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);

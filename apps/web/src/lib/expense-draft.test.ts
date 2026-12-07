@@ -5,6 +5,7 @@ import {
   evenPercents,
   formatInputAmount,
   monthOf,
+  receiptCurrency,
   receiptToExpenseDraft,
   splitFromClaims,
   type ExpenseDraft,
@@ -67,6 +68,14 @@ describe("evaluateDraft (simple)", () => {
         split: { kind: "equal", participantIds: [A, B, R] },
       },
     ]);
+  });
+
+  it("sends the category only when one was picked", () => {
+    const plain = evaluateDraft(base(), "USD", 2);
+    const picked = evaluateDraft(base({ category: "groceries" }), "USD", 2);
+    if (!plain.ok || !picked.ok) throw new Error();
+    expect(plain.input).not.toHaveProperty("category");
+    expect(picked.input.category).toBe("groceries");
   });
 
   it("supports exact, percent and shares", () => {
@@ -327,6 +336,15 @@ describe("receiptToExpenseDraft", () => {
         split: { kind: "equal", people: [A, B, R], values: {} },
       },
     ]);
+
+    // A receipt in yen keeps its currency, and its amounts have no minor unit.
+    expect(receiptCurrency(receipt, group)).toBe("USD");
+    const yen: Receipt = { ...receipt, ocr: { ...receipt.ocr!, currency: "jpy" } };
+    expect(receiptCurrency(yen, group)).toBe("JPY");
+    expect(receiptToExpenseDraft(yen, group, () => "k").lines[0]?.amount).toBe("400");
+    const unknown: Receipt = { ...receipt, ocr: { ...receipt.ocr!, currency: "ZZZ" } };
+    expect(receiptCurrency(unknown, group)).toBe(group.currency);
+    expect(receiptCurrency(null, group)).toBe(group.currency);
 
     const evaluated = evaluateDraft(draft, "USD", 2);
     expect(evaluated.ok).toBe(true);

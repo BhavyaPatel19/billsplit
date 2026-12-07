@@ -63,6 +63,13 @@ const EnvSchema = z
     /** Sample receipts per user per 24 hours; free to extract but still cost worker time. */
     RECEIPT_DAILY_SAMPLE_LIMIT: z.coerce.number().int().nonnegative().default(30),
 
+    /**
+     * Where exchange rates come from. `frankfurter`: ECB reference rates from a free public API
+     * (no sign-up or key). `fixture`: built-in fixed rates, for offline development.
+     */
+    FX_PROVIDER: z.enum(["frankfurter", "fixture"]).default("frankfurter"),
+    FX_API_URL: z.url().default("https://api.frankfurter.dev/v1"),
+
     /** Weekly "you owe" emails. Off: never scheduled (tests trigger them by hand). */
     REMINDERS_ENABLED: z
       .enum(["true", "false"])

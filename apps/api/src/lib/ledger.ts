@@ -20,6 +20,7 @@ import {
   type Split,
 } from "@billsplit/split-engine";
 import { badRequest } from "./errors.js";
+import { originalAndFx } from "./currency.js";
 import { isUuid } from "./ids.js";
 
 type ParticipantRow = typeof schema.participants.$inferSelect;
@@ -233,11 +234,13 @@ export function toSummary(
     id: expense.id,
     version: version.version,
     description: version.description,
+    category: version.category,
     currency: version.currency,
     spentOn: version.spentOn,
     payerId: resolver.resolve(version.payerId),
     totalCents: version.totalCents,
     shares: resolveShares(shares, resolver),
+    ...originalAndFx(version, version.originalTotalCents),
     recurringId: expense.recurringExpenseId,
     createdAt: expense.createdAt.toISOString(),
     updatedAt: version.createdAt.toISOString(),
@@ -251,7 +254,8 @@ export function toDetail(
   resolver: ParticipantResolver,
 ): ExpenseDetail {
   const input = version.input as ExpenseInput;
-  const { breakdown } = compute(input, version.currency);
+  // Items and adjustments are shown as entered, in the bill's own currency.
+  const { breakdown } = compute(input, version.originalCurrency ?? version.currency);
   return {
     ...toSummary(expense, version, shares, resolver),
     items: input.items.map((item, i) => ({
