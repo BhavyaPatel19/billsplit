@@ -1,0 +1,14 @@
+# Override for end-to-end and load tests (CI job "e2e"), on top of compose.yml:
+#   docker compose -f docker/compose.yml -f docker/compose.e2e.yml --env-file .env --profile app up -d --build
+# Production images and settings, except: every test signs in from one IP, so rate limits are
+# off; receipts use the fixture OCR provider (no Anthropic key); and the breached-password
+# check stays off so tests never depend on an outside API.
+services:
+  api:
+    environment:
+      RATE_LIMITS_ENABLED: "false"
+      HIBP_ENABLED: "false"
+
+  worker:
+    environment:
+      OCR_PROVIDER: fixture

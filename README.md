@@ -30,6 +30,7 @@ packages/split-engine  Exact-cents money math: splits, allocation, ledger, debt 
 packages/contracts   Zod schemas shared by web, api and worker
 packages/db      Drizzle schema, SQL migrations, migrator
 packages/config  Shared tsconfig presets
+e2e/             Playwright end-to-end tests and the k6 smoke load test
 ```
 
 ## Local development
@@ -49,6 +50,16 @@ Consoles: S3 at http://localhost:9001, mail at http://localhost:8025.
 
 Database tests start Postgres with Testcontainers. On Colima, point it at the socket first:
 `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_RYUK_DISABLED=true`.
+
+End-to-end and load tests run against a stack that is already up (CI boots the production images with `docker/compose.e2e.yml`: rate limits off, fixture OCR). They are not part of `pnpm check`.
+
+```bash
+pnpm --filter @billsplit/e2e exec playwright install chromium   # once
+pnpm e2e            # Playwright: sign-up to settle-up, two-factor and passkeys
+pnpm load:smoke     # k6 in Docker: 5 users for 1 minute, p95 < 500 ms, errors < 1%
+```
+
+Both default to the web app on http://localhost:3000 and Mailpit on :8025. Override with `E2E_BASE_URL` and `MAILPIT_URL` (Playwright; `E2E_CHANNEL=chrome` uses an installed Chrome) or `BASE_URL`, `ORIGIN` and `MAILPIT_URL` (k6; on macOS use `http://host.docker.internal:<port>` for the URLs and `ORIGIN=http://localhost:<port>`). Start the API with `RATE_LIMITS_ENABLED=false`.
 
 ## Deployment
 
