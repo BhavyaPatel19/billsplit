@@ -4,6 +4,7 @@ import { createApp } from "./app.js";
 import { createAuth } from "./auth.js";
 import { createMailer } from "./email.js";
 import { loadEnv } from "./env.js";
+import { FixtureFxProvider, FrankfurterFxProvider, FxRates } from "./fx.js";
 import { createReceiptJobs } from "./jobs.js";
 import { createLogger } from "./logger.js";
 import { Notifier } from "./notifications.js";
@@ -29,7 +30,24 @@ const storage = env.RECEIPTS_BUCKET
 const jobs = createReceiptJobs(env, logger);
 const notifier = new Notifier(dbHandle.db, mailer, env, logger);
 const recurring = new RecurringPoster(dbHandle.db, notifier, logger);
-const app = createApp({ env, logger, db: dbHandle.db, auth, storage, jobs, notifier, recurring });
+const fx = new FxRates(
+  dbHandle.db,
+  env.FX_PROVIDER === "fixture"
+    ? new FixtureFxProvider()
+    : new FrankfurterFxProvider(env.FX_API_URL),
+  logger,
+);
+const app = createApp({
+  env,
+  logger,
+  db: dbHandle.db,
+  auth,
+  storage,
+  jobs,
+  notifier,
+  recurring,
+  fx,
+});
 
 // Recurring expenses: on start, then every 15 minutes. Postings are dated by their schedule, so
 // the run time only decides how soon after midnight UTC a bill appears.
@@ -68,6 +86,7 @@ const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
       appUrl: env.APP_URL,
       receipts: env.RECEIPTS_BUCKET ?? "disabled",
       queue: env.REDIS_URL ? "bullmq" : "log",
+      fx: env.FX_PROVIDER,
     },
     "api listening",
   );

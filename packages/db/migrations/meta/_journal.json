@@ -85,6 +85,13 @@
       "when": 1796681683177,
       "tag": "0011_two_factor_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796683723187,
+      "tag": "0012_multi_currency",
+      "breakpoints": true
     }
   ]
 }

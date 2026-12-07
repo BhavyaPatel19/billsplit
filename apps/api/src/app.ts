@@ -13,6 +13,7 @@ import type { ReadinessCheck } from "@billsplit/contracts";
 import type { Auth } from "./auth.js";
 import type { ReceiptStorage } from "@billsplit/storage";
 import type { Env } from "./env.js";
+import type { FxRates } from "./fx.js";
 import type { ReceiptJobs } from "./jobs.js";
 import type { Logger } from "./logger.js";
 import type { Notifier } from "./notifications.js";
@@ -24,6 +25,7 @@ import { claimRoutes } from "./routes/claims.js";
 import { healthRoutes } from "./routes/health.js";
 import { householdRoutes } from "./routes/household.js";
 import { expenseRoutes } from "./routes/expenses.js";
+import { fxRoutes } from "./routes/fx.js";
 import { groupRoutes } from "./routes/groups.js";
 import { inviteRoutes } from "./routes/invites.js";
 import { meRoutes } from "./routes/me.js";
@@ -44,6 +46,8 @@ export interface AppDeps {
   jobs: ReceiptJobs;
   notifier: Notifier;
   recurring: RecurringPoster;
+  /** Daily exchange rates for amounts in another currency than a group's. */
+  fx: FxRates;
   startedAt?: Date;
 }
 
@@ -58,6 +62,7 @@ export function createApp({
   jobs,
   notifier,
   recurring,
+  fx,
   startedAt = new Date(),
 }: AppDeps) {
   // Everything lives under /api so the reverse proxy and Next.js rewrites forward the prefix as-is.
@@ -100,6 +105,8 @@ export function createApp({
   );
   app.use("/invites/*", limiter.middleware({ name: "invite", windowMs: minute, max: 30 }));
   app.use("/unsubscribe/*", limiter.middleware({ name: "unsubscribe", windowMs: minute, max: 20 }));
+  // Each new day or currency asked for can mean a call to the free public FX source.
+  app.use("/groups/:id/fx", limiter.middleware({ name: "fx", windowMs: minute, max: 60 }));
 
   const dbProbe = async (): Promise<ReadinessCheck> => {
     const start = performance.now();
@@ -121,7 +128,8 @@ export function createApp({
   app.route("/", unsubscribeRoutes(db));
   const claimEvents = new ClaimEvents();
   app.route("/", groupRoutes(db, env, claimEvents));
-  app.route("/", expenseRoutes(db, notifier));
+  app.route("/", expenseRoutes(db, notifier, fx));
+  app.route("/", fxRoutes(db, fx));
   app.route("/", recurringRoutes(db, recurring));
   app.route("/", householdRoutes(db));
   app.route("/", pantryRoutes(db, notifier));

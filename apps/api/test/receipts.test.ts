@@ -209,6 +209,7 @@ it("answers 503 when no bucket is configured", async () => {
     jobs: ctx.jobs,
     notifier: ctx.notifier,
     recurring: ctx.recurring,
+    fx: ctx.fx,
   });
   const res = await request(app, `/api/groups/${groupId}/receipts`, {
     cookie: ana,
@@ -231,6 +232,7 @@ function appWith(overrides: Partial<TestContext["env"]>): App {
     jobs: ctx.jobs,
     notifier: ctx.notifier,
     recurring: ctx.recurring,
+    fx: ctx.fx,
   });
 }
 

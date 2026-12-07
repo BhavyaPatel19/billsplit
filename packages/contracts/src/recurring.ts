@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CurrencySchema } from "./groups.js";
+import { CurrencySchema } from "./currency.js";
 import { CentsSchema, ExpenseInputSchema } from "./expenses.js";
 
 /** What gets posted each time: an expense request without a date (each posting has its own). */
