@@ -4,17 +4,18 @@ import { ArrowLeft, FileText, Link2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { InviteSchema, type GroupDetail } from "@billsplit/contracts";
+import { GroupDetailSchema, InviteSchema, type GroupDetail } from "@billsplit/contracts";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { api, ApiClientError } from "@/lib/api-client";
+import { currencyOptions } from "@/lib/fx";
 
 export function GroupHeader({ group }: { group: GroupDetail }) {
   const router = useRouter();
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [busy, setBusy] = useState<"invite" | "delete" | null>(null);
+  const [busy, setBusy] = useState<"invite" | "delete" | "currency" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const createInvite = async () => {
@@ -38,6 +39,23 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
       setCopied(true);
     } catch {
       setCopied(false);
+    }
+  };
+
+  /** Owner only, and only before any money is recorded (the API answers 409 after that). */
+  const changeCurrency = async (currency: string) => {
+    setBusy("currency");
+    setError(null);
+    try {
+      await api(`/groups/${group.id}`, GroupDetailSchema, {
+        method: "PATCH",
+        body: { currency },
+      });
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Could not change the currency");
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -66,7 +84,24 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{group.name}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {group.memberCount} {group.memberCount === 1 ? "person" : "people"} · {group.currency}
+            {group.memberCount} {group.memberCount === 1 ? "person" : "people"} ·{" "}
+            {group.myRole === "owner" ? (
+              <select
+                aria-label="Group currency"
+                className="rounded border border-transparent bg-transparent text-sm hover:border-zinc-300 dark:hover:border-zinc-700"
+                value={group.currency}
+                disabled={busy === "currency"}
+                onChange={(e) => void changeCurrency(e.target.value)}
+              >
+                {currencyOptions(group.currency).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              group.currency
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
