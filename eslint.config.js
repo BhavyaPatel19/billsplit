@@ -6,7 +6,7 @@ import nextTs from "eslint-config-next/typescript";
 // eslint-config-next ships its own typescript-eslint setup, so the Next.js app is linted
 // with that preset and everything else with typescript-eslint's type-checked rules.
 const WEB = ["apps/web/**/*.{ts,tsx,js,mjs}"];
-const NODE = ["apps/api/**/*.ts", "apps/worker/**/*.ts", "packages/**/*.ts"];
+const NODE = ["apps/api/**/*.ts", "apps/worker/**/*.ts", "packages/**/*.ts", "e2e/**/*.ts"];
 
 export default tseslint.config(
   {
