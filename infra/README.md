@@ -68,7 +68,8 @@ Terraform creates each parameter with the value `CHANGE_ME` and never touches it
 
 ```bash
 P=/billsplit/prod
-aws ssm put-parameter --name $P/POSTGRES_PASSWORD   --type SecureString --overwrite --value "$(openssl rand -base64 24)"
+# hex, not base64: the password goes into DATABASE_URL, where "/" and "+" would break it
+aws ssm put-parameter --name $P/POSTGRES_PASSWORD   --type SecureString --overwrite --value "$(openssl rand -hex 24)"
 aws ssm put-parameter --name $P/BETTER_AUTH_SECRET  --type SecureString --overwrite --value "$(openssl rand -base64 32)"
 aws ssm put-parameter --name $P/ANTHROPIC_API_KEY   --type SecureString --overwrite --value "sk-ant-..."
 aws ssm put-parameter --name $P/GOOGLE_CLIENT_ID    --type SecureString --overwrite --value "..."
@@ -98,7 +99,11 @@ sudo docker compose -f /opt/billsplit/compose.prod.yml ps
 
 Re-run the deploy workflow with the previous commit SHA as the `image_tag` input (`workflow_dispatch`).
 
+Day-to-day operations (logs, alarms, secret rotation, backups and restores) are in the [runbook](../docs/runbook.md).
+
 ## Destroy
+
+To pause the stack and keep the data (backups, receipt photos, secrets) for later, follow [Destroy and recreate](../docs/runbook.md#destroy-and-recreate-to-save-cost) in the runbook. To remove everything for good:
 
 ```bash
 cd infra/terraform && terraform destroy
