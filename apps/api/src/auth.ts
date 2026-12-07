@@ -1,8 +1,10 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { schema, type Db } from "@billsplit/db";
 import { hash, verify } from "@node-rs/argon2";
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned";
+import { twoFactor } from "better-auth/plugins/two-factor";
 import { handOverGroups } from "./lib/account.js";
 import type { Mailer } from "./email.js";
 import type { Env } from "./env.js";
@@ -115,14 +117,30 @@ export function createAuth({ env, db, mailer, logger }: AuthDeps) {
       },
     },
 
-    plugins: env.HIBP_ENABLED
-      ? [
-          haveIBeenPwned({
-            customPasswordCompromisedMessage:
-              "That password has appeared in a data breach. Please choose a different one.",
-          }),
-        ]
-      : [],
+    plugins: [
+      // TOTP with backup codes. A remembered device skips the code for 30 days; an email OTP
+      // fallback is left out on purpose (it would make the inbox the weak second factor).
+      twoFactor({
+        issuer: "BillSplit",
+        trustDeviceMaxAge: 60 * 60 * 24 * 30,
+        backupCodeOptions: { amount: 10, length: 10 },
+      }),
+      // WebAuthn. The relying party is the app's own hostname, so a passkey made on the
+      // sslip.io or DuckDNS host keeps working as long as that host stays the same.
+      passkey({
+        rpID: new URL(env.APP_URL).hostname,
+        rpName: "BillSplit",
+        origin: new URL(env.APP_URL).origin,
+      }),
+      ...(env.HIBP_ENABLED
+        ? [
+            haveIBeenPwned({
+              customPasswordCompromisedMessage:
+                "That password has appeared in a data breach. Please choose a different one.",
+            }),
+          ]
+        : []),
+    ],
 
     session: {
       expiresIn: 60 * 60 * 24 * 30,
@@ -139,6 +157,9 @@ export function createAuth({ env, db, mailer, logger }: AuthDeps) {
         "/sign-in/email": { window: 60, max: 5 },
         "/sign-up/email": { window: 60, max: 5 },
         "/request-password-reset": { window: 60, max: 3 },
+        // Six-digit codes: keep guessing slow (the plugin also locks after repeated misses).
+        "/two-factor/verify-totp": { window: 60, max: 5 },
+        "/two-factor/verify-backup-code": { window: 60, max: 5 },
       },
     },
 

@@ -17,6 +17,7 @@
   "dependencies": {
     "@aws-sdk/client-sesv2": "3.1165.0",
     "@better-auth/drizzle-adapter": "1.7.19",
+    "@better-auth/passkey": "1.7.19",
     "@billsplit/contracts": "workspace:*",
     "@billsplit/db": "workspace:*",
     "@billsplit/queue": "workspace:*",

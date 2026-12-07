@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.19",
     "@billsplit/contracts": "workspace:*",
     "@billsplit/split-engine": "workspace:*",
     "@hookform/resolvers": "7.0.5",
