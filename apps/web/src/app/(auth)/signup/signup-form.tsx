@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
+import { safeNext } from "@/lib/safe-next";
 
 const SignupSchema = z.object({
   name: z.string().trim().min(1, "Tell us what to call you").max(80),
@@ -21,8 +22,7 @@ type SignupValues = z.infer<typeof SignupSchema>;
 export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
   const next = useSearchParams().get("next");
-  const callbackURL =
-    next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard?verified=1";
+  const callbackURL = safeNext(next, "/dashboard?verified=1");
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
