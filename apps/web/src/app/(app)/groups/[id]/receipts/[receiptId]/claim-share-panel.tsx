@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Link2, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ClaimLinkSchema,
@@ -52,6 +53,14 @@ export function ClaimSharePanel({
     });
     return () => source.close();
   }, [base]);
+
+  // Someone new tapped through the link as a guest: reload the group so their name shows.
+  const router = useRouter();
+  const known = new Set(group.participants.map((p) => p.id));
+  const hasNewPerson = claims.some((c) => !known.has(c.participantId));
+  useEffect(() => {
+    if (hasNewPerson) router.refresh();
+  }, [hasNewPerson, router]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
