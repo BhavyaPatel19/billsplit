@@ -150,7 +150,7 @@ export function createAuth({ env, db, mailer, logger }: AuthDeps) {
     },
 
     rateLimit: {
-      enabled: env.NODE_ENV === "production",
+      enabled: env.RATE_LIMITS_ENABLED,
       window: 60,
       max: 60,
       customRules: {
