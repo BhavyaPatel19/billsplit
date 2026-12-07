@@ -155,6 +155,66 @@ jobs:
         if: failure()
         run: docker compose -f docker/compose.yml --env-file .env --profile app logs --tail 100
 
+  e2e:
+    name: End-to-end (Playwright) and load smoke (k6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE: docker compose -f docker/compose.yml -f docker/compose.e2e.yml --env-file .env --profile app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Same production images as the "stack" job, with rate limits off and fixture OCR.
+      - name: Build and start the stack
+        run: |
+          cp .env.example .env
+          $COMPOSE up -d --build
+
+      - name: Install Chromium
+        run: pnpm --filter @billsplit/e2e exec playwright install --with-deps chromium
+
+      - name: Wait for the web app
+        run: |
+          for _ in $(seq 1 60); do
+            curl -sf localhost:3000/ >/dev/null && curl -sf localhost:4000/api/readyz >/dev/null && exit 0
+            sleep 3
+          done
+          $COMPOSE ps -a
+          $COMPOSE logs --tail 50
+          exit 1
+
+      - name: Playwright
+        run: pnpm e2e
+        env:
+          E2E_BASE_URL: http://localhost:3000
+          MAILPIT_URL: http://localhost:8025
+
+      - name: k6 smoke (5 VUs, 1 minute, p95 < 500 ms, errors < 1%)
+        run: pnpm load:smoke
+
+      - name: Upload the Playwright report and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
+
+      - name: Logs on failure
+        if: failure()
+        run: $COMPOSE logs --tail 100
+
   security:
     name: Secrets scan and dependency audit
     runs-on: ubuntu-latest

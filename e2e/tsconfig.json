@@ -1,0 +1,10 @@
+{
+  "extends": "@billsplit/config/tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2023", "DOM"],
+    "module": "Preserve",
+    "moduleResolution": "Bundler"
+  },
+  "include": ["tests", "support", "playwright.config.ts"]
+}

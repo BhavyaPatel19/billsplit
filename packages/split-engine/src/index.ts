@@ -24,6 +24,14 @@ export {
 } from "./money.js";
 export { allocate, validateWeights } from "./allocate.js";
 export {
+  type FxRate,
+  RATE_MAX_DIGITS,
+  parseRate,
+  normalizeRate,
+  convertCents,
+  convertAllocation,
+} from "./fx.js";
+export {
   type ParticipantId,
   type Split,
   type EqualSplit,

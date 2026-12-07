@@ -1,9 +1,5 @@
 import { z } from "zod";
-
-export const CurrencySchema = z
-  .string()
-  .regex(/^[A-Z]{3}$/, "Use a 3-letter ISO currency code like USD")
-  .describe("ISO 4217 currency code");
+import { CurrencySchema } from "./currency.js";
 
 export const ParticipantRoleSchema = z.enum(["owner", "member"]);
 export type ParticipantRole = z.infer<typeof ParticipantRoleSchema>;

@@ -71,6 +71,13 @@ const EnvSchema = z
     /** Sample receipts per user per 24 hours; free to extract but still cost worker time. */
     RECEIPT_DAILY_SAMPLE_LIMIT: z.coerce.number().int().nonnegative().default(30),
 
+    /**
+     * Where exchange rates come from. `frankfurter`: ECB reference rates from a free public API
+     * (no sign-up or key). `fixture`: built-in fixed rates, for offline development.
+     */
+    FX_PROVIDER: z.enum(["frankfurter", "fixture"]).default("frankfurter"),
+    FX_API_URL: z.url().default("https://api.frankfurter.dev/v1"),
+
     /** Weekly "you owe" emails. Off: never scheduled (tests trigger them by hand). */
     REMINDERS_ENABLED: z
       .enum(["true", "false"])
@@ -81,7 +88,10 @@ const EnvSchema = z
      * characters of the SHA-1 leave the server). Defaults to on in production.
      */
     HIBP_ENABLED: z.enum(["true", "false"]).optional(),
-    /** Per-IP limits on public and token endpoints. Defaults to on in production. */
+    /**
+     * Per-IP limits on public and token endpoints, and Better Auth's limits on sign-in, sign-up
+     * and two-factor codes. Defaults to on in production.
+     */
     RATE_LIMITS_ENABLED: z.enum(["true", "false"]).optional(),
     /** Post recurring expenses on a schedule. Off: tests post them by hand. */
     RECURRING_ENABLED: z

@@ -112,6 +112,9 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                           </p>
                           <p className="text-xs text-zinc-500">
                             {e.spentOn} · {name(e.payerId)} paid {money(e.totalCents, e.currency)}
+                            {e.original
+                              ? ` (${money(e.original.amountCents, e.original.currency)})`
+                              : ""}
                           </p>
                         </div>
                         <div className="shrink-0 text-right text-xs">

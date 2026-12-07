@@ -34,6 +34,20 @@ import { hasHistory } from "../lib/ledger.js";
 import { validate } from "../lib/validate.js";
 import { requireSession, type SessionVariables } from "../middleware/session.js";
 
+/** True once the group has a live expense, payment or pantry run (all in its currency). */
+async function hasMoney(db: Db, groupId: string): Promise<boolean> {
+  const found = await Promise.all(
+    [schema.expenses, schema.settlements, schema.pantryRuns].map((t) =>
+      db
+        .select({ id: t.id })
+        .from(t)
+        .where(and(eq(t.groupId, groupId), isNull(t.deletedAt)))
+        .limit(1),
+    ),
+  );
+  return found.some((rows) => rows.length > 0);
+}
+
 type ParticipantRow = typeof schema.participants.$inferSelect;
 type InviteRow = typeof schema.invites.$inferSelect;
 
@@ -209,7 +223,16 @@ export function groupRoutes(db: Db, env: Env, claimEvents: ClaimEvents) {
     async (c) => {
       const userId = c.get("session")!.user.id;
       const { group } = await requireOwner(db, userId, c.req.param("id"));
-      await db.update(schema.groups).set(c.req.valid("json")).where(eq(schema.groups.id, group.id));
+      const body = c.req.valid("json");
+      if (body.currency !== undefined && body.currency !== group.currency) {
+        // Shares, payments and FX snapshots are stored in the group's currency; switching it
+        // under them would silently relabel every amount.
+        if (await hasMoney(db, group.id))
+          throw conflict(
+            "The currency can only change before any expense, payment or pantry run is added",
+          );
+      }
+      await db.update(schema.groups).set(body).where(eq(schema.groups.id, group.id));
       return c.json(await detail(group.id, userId), 200);
     },
   );

@@ -1,0 +1,187 @@
+import { ArrowLeft, Receipt, ScanLine, Search } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { GroupDetailSchema, SearchResponseSchema } from "@billsplit/contracts";
+import { Card } from "@/components/ui/card";
+import { CATEGORY_LABELS, isIsoDate } from "@/lib/insights";
+import { money } from "@/lib/money";
+import { serverApi } from "@/lib/server-api";
+
+export const metadata = { title: "Search · BillSplit" };
+
+const inputClass =
+  "h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+const labelClass = "flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400";
+
+export default async function SearchPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ q?: string | string[]; from?: string; to?: string }>;
+}) {
+  const { id } = await params;
+  const raw = await searchParams;
+  // URL params are untrusted: keep only what the API accepts so a bad link shows the form.
+  const q = (Array.isArray(raw.q) ? raw.q[0] : raw.q)?.trim().slice(0, 200) ?? "";
+  let from = isIsoDate(raw.from) ? raw.from : "";
+  let to = isIsoDate(raw.to) ? raw.to : "";
+  if (from && to && from > to) [from, to] = [to, from];
+
+  const query = new URLSearchParams();
+  if (q) query.set("q", q);
+  if (from) query.set("from", from);
+  if (to) query.set("to", to);
+  const asked = query.size > 0;
+
+  const [group, results] = await Promise.all([
+    serverApi(`/groups/${id}`, GroupDetailSchema),
+    asked
+      ? serverApi(`/groups/${id}/search?${query}`, SearchResponseSchema)
+      : Promise.resolve(null),
+  ]);
+  if (!group || (asked && !results)) notFound();
+
+  const name = (pid: string) => {
+    const p = group.participants.find((x) => x.id === pid);
+    return p ? (p.isMe ? "You" : p.displayName) : "Former member";
+  };
+  const total = results ? results.expenses.length + results.receipts.length : 0;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Link
+        href={`/groups/${group.id}`}
+        className="inline-flex items-center gap-1 text-sm text-zinc-600 hover:underline dark:text-zinc-400"
+      >
+        <ArrowLeft className="size-4" aria-hidden /> {group.name}
+      </Link>
+      <h1 className="text-2xl font-semibold tracking-tight">Search {group.name}</h1>
+
+      <form className="flex flex-wrap items-end gap-3" method="get" role="search">
+        <label className={`${labelClass} min-w-56 flex-1`}>
+          Words (store, bill or item)
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            maxLength={200}
+            placeholder="bananas, costco, rent"
+            className={inputClass}
+            autoFocus
+          />
+        </label>
+        <label className={labelClass}>
+          From
+          <input type="date" name="from" defaultValue={from} className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          To
+          <input type="date" name="to" defaultValue={to} className={inputClass} />
+        </label>
+        <button
+          type="submit"
+          className="inline-flex h-10 items-center gap-2 rounded-md bg-zinc-900 px-4 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+        >
+          <Search className="size-4" aria-hidden /> Search
+        </button>
+      </form>
+
+      {!results ? (
+        <p className="text-sm text-zinc-500">
+          Type a word or pick dates. Every word has to match, and the start of a word is enough:
+          &ldquo;banan&rdquo; finds &ldquo;Organic bananas&rdquo;.
+        </p>
+      ) : total === 0 ? (
+        <Card className="flex flex-col items-center gap-2 py-12 text-center text-sm text-zinc-600 dark:text-zinc-400">
+          <Search className="size-8 text-zinc-400" aria-hidden />
+          Nothing matched. Try fewer words or a wider date range.
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-8">
+          <p className="text-sm text-zinc-500" aria-live="polite">
+            {results.expenses.length} {results.expenses.length === 1 ? "expense" : "expenses"},{" "}
+            {results.receipts.length} {results.receipts.length === 1 ? "receipt" : "receipts"}
+            {results.truncated ? " (showing the newest; narrow the search to see older ones)" : ""}
+          </p>
+
+          {results.expenses.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-lg font-semibold">Expenses</h2>
+              <ul className="flex flex-col divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+                {results.expenses.map((e) => (
+                  <li key={e.id}>
+                    <Link
+                      href={`/groups/${group.id}/expenses/${e.id}`}
+                      className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+                    >
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-1.5 text-sm font-medium">
+                          <Receipt className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
+                          <span className="truncate">{e.description}</span>
+                        </p>
+                        <p className="text-xs text-zinc-500">
+                          {e.spentOn} · {CATEGORY_LABELS[e.category]} · {name(e.payerId)} paid
+                        </p>
+                        {e.matchedItems.length > 0 ? (
+                          <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
+                            Items: {e.matchedItems.join(", ")}
+                          </p>
+                        ) : null}
+                      </div>
+                      <span className="shrink-0 font-mono text-sm tabular-nums">
+                        {money(e.totalCents, e.currency)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {results.receipts.length > 0 ? (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-lg font-semibold">Scanned receipts</h2>
+              <ul className="flex flex-col divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+                {results.receipts.map((r) => (
+                  <li key={r.id}>
+                    <Link
+                      href={`/groups/${group.id}/receipts/${r.id}`}
+                      className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
+                    >
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-1.5 text-sm font-medium">
+                          <ScanLine className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
+                          <span className="truncate">{r.merchant ?? "Unnamed store"}</span>
+                        </p>
+                        <p className="text-xs text-zinc-500">
+                          {r.date}
+                          {r.status === "needs_review" ? " · needs review" : ""}
+                        </p>
+                        {r.matchedItems.length > 0 ? (
+                          <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
+                            Items: {r.matchedItems.join(", ")}
+                          </p>
+                        ) : null}
+                      </div>
+                      {r.totalCents !== null ? (
+                        <span className="shrink-0 font-mono text-sm tabular-nums">
+                          {money(
+                            r.totalCents,
+                            r.currency && /^[A-Z]{3}$/.test(r.currency)
+                              ? r.currency
+                              : group.currency,
+                          )}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
