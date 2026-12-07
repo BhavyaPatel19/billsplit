@@ -9,6 +9,7 @@ import {
   type ReceiptJobData,
   type ReceiptJobName,
 } from "@billsplit/queue";
+import { initErrorTracking } from "@billsplit/observability/node";
 import { createReceiptStorage } from "@billsplit/storage";
 import { loadEnv } from "./env.js";
 import { createLogger } from "./logger.js";
@@ -16,6 +17,12 @@ import { processReceipt } from "./process.js";
 
 const env = loadEnv();
 const logger = createLogger(env);
+const errorTracker = await initErrorTracking({
+  dsn: env.SENTRY_DSN,
+  service: "worker",
+  environment: env.SENTRY_ENVIRONMENT ?? env.NODE_ENV,
+  release: env.APP_VERSION,
+});
 const dbHandle = createDb({ connectionString: env.DATABASE_URL, max: 2 });
 const storage = createReceiptStorage({
   bucket: env.RECEIPTS_BUCKET,
@@ -49,6 +56,10 @@ worker.on("failed", (job, err) => {
   // Out of retries (or unrecoverable): tell the uploader, so the receipt does not sit in
   // `processing` for ever.
   if (job && job.attemptsMade >= (job.opts.attempts ?? 1)) {
+    // Report only the final failure: earlier attempts are retried and usually recover.
+    errorTracker.captureException(err, {
+      tags: { job: job.name, jobId: String(job.id), attempts: String(job.attemptsMade) },
+    });
     void dbHandle.db
       .update(schema.receipts)
       .set({ status: "failed", error: "Processing failed; please try uploading again" })
@@ -56,7 +67,10 @@ worker.on("failed", (job, err) => {
       .catch((e: unknown) => logger.error({ err: e }, "could not mark receipt failed"));
   }
 });
-worker.on("error", (err) => logger.error({ err }, "worker error"));
+worker.on("error", (err) => {
+  logger.error({ err }, "worker error");
+  errorTracker.captureException(err, { tags: { source: "worker" } });
+});
 worker.on("ready", () =>
   logger.info(
     { queue: RECEIPTS_QUEUE, concurrency: env.WORKER_CONCURRENCY, bucket: env.RECEIPTS_BUCKET },
@@ -71,6 +85,7 @@ async function shutdown(signal: string) {
     await worker.close(); // finishes in-flight jobs first
     await redis.quit();
     await dbHandle.close();
+    await errorTracker.flush();
     process.exit(0);
   } catch (err) {
     logger.error({ err }, "error during shutdown");

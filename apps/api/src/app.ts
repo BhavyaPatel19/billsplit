@@ -17,7 +17,10 @@ import type { ReceiptJobs } from "./jobs.js";
 import type { Logger } from "./logger.js";
 import type { Notifier } from "./notifications.js";
 import type { RecurringPoster } from "./recurring.js";
+import { noopErrorTracker, type ErrorTracker } from "@billsplit/observability/node";
+import { routePath } from "hono/route";
 import { RateLimiter } from "./middleware/rate-limit.js";
+import { requestLog } from "./middleware/request-log.js";
 import { sessionMiddleware, type SessionVariables } from "./middleware/session.js";
 import { activityRoutes } from "./routes/activity.js";
 import { claimRoutes } from "./routes/claims.js";
@@ -44,6 +47,8 @@ export interface AppDeps {
   jobs: ReceiptJobs;
   notifier: Notifier;
   recurring: RecurringPoster;
+  /** Unexpected (500) errors are reported here; a no-op unless SENTRY_DSN is set. */
+  errorTracker?: ErrorTracker;
   startedAt?: Date;
 }
 
@@ -58,11 +63,14 @@ export function createApp({
   jobs,
   notifier,
   recurring,
+  errorTracker = noopErrorTracker,
   startedAt = new Date(),
 }: AppDeps) {
   // Everything lives under /api so the reverse proxy and Next.js rewrites forward the prefix as-is.
   const app = new Hono<{ Variables: AppVariables }>().basePath("/api");
 
+  // Accepts the caller's X-Request-Id (letters, digits, -, _ and =; up to 255 characters) or makes
+  // a UUID, echoes it on the response, and tags the request log line and any error report.
   app.use(requestId());
   app.use(secureHeaders());
   app.use(
@@ -70,23 +78,11 @@ export function createApp({
       origin: env.CORS_ORIGINS,
       credentials: true,
       allowMethods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+      exposeHeaders: ["X-Request-Id"],
     }),
   );
 
-  app.use(async (c, next) => {
-    const start = performance.now();
-    await next();
-    logger.info(
-      {
-        requestId: c.get("requestId"),
-        method: c.req.method,
-        path: c.req.path,
-        status: c.res.status,
-        durationMs: Math.round(performance.now() - start),
-      },
-      "request",
-    );
-  });
+  app.use(requestLog(logger));
 
   // Per-IP limits. Better Auth limits its own routes (sign-in, sign-up, reset) separately.
   const limiter = new RateLimiter(env.RATE_LIMITS_ENABLED);
@@ -158,6 +154,10 @@ export function createApp({
       return c.json({ error: err.message, requestId: c.get("requestId") }, err.status);
     }
     logger.error({ err, requestId: c.get("requestId") }, "unhandled error");
+    errorTracker.captureException(err, {
+      requestId: c.get("requestId"),
+      tags: { route: routePath(c), method: c.req.method },
+    });
     return c.json({ error: "internal_error", requestId: c.get("requestId") }, 500);
   });
 

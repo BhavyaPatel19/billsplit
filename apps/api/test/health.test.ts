@@ -26,6 +26,12 @@ describe("GET /healthz", () => {
     const res = await ctx.app.request("/api/healthz");
     expect(res.headers.get("x-request-id")).toBeTruthy();
   });
+
+  it("propagates the caller's request id", async () => {
+    const res = await ctx.app.request("/api/nope", { headers: { "x-request-id": "edge-123" } });
+    expect(res.headers.get("x-request-id")).toBe("edge-123");
+    expect(await res.json()).toMatchObject({ requestId: "edge-123" });
+  });
 });
 
 describe("GET /readyz", () => {
@@ -69,6 +75,15 @@ describe("env", () => {
 
   it("requires a long auth secret", () => {
     expect(() => loadEnv({ ...base, BETTER_AUTH_SECRET: "short" })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it("treats an empty SENTRY_DSN as off and rejects a malformed one", () => {
+    expect(loadEnv(base).SENTRY_DSN).toBeUndefined();
+    expect(loadEnv({ ...base, SENTRY_DSN: "" }).SENTRY_DSN).toBeUndefined();
+    expect(loadEnv({ ...base, SENTRY_DSN: "https://k@o1.ingest.sentry.io/2" }).SENTRY_DSN).toBe(
+      "https://k@o1.ingest.sentry.io/2",
+    );
+    expect(() => loadEnv({ ...base, SENTRY_DSN: "nope" })).toThrow(/SENTRY_DSN/);
   });
 
   it("always trusts the app origin and picks the email transport per environment", () => {

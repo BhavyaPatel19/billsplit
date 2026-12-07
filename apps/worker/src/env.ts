@@ -4,6 +4,13 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
   APP_VERSION: z.string().default("dev"),
+  /** Sentry error tracking. Unset or empty: off, and the SDK is never loaded. */
+  SENTRY_DSN: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : undefined))
+    .pipe(z.url().optional()),
+  SENTRY_ENVIRONMENT: z.string().optional(),
 
   DATABASE_URL: z.url(),
   REDIS_URL: z.url(),

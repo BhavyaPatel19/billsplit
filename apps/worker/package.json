@@ -17,6 +17,7 @@
   "dependencies": {
     "@billsplit/contracts": "workspace:*",
     "@billsplit/db": "workspace:*",
+    "@billsplit/observability": "workspace:*",
     "@billsplit/ocr": "workspace:*",
     "@billsplit/queue": "workspace:*",
     "@billsplit/storage": "workspace:*",

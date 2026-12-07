@@ -71,9 +71,11 @@ aws ssm put-parameter --name $P/BETTER_AUTH_SECRET  --type SecureString --overwr
 aws ssm put-parameter --name $P/ANTHROPIC_API_KEY   --type SecureString --overwrite --value "sk-ant-..."
 aws ssm put-parameter --name $P/GOOGLE_CLIENT_ID    --type SecureString --overwrite --value "..."
 aws ssm put-parameter --name $P/GOOGLE_CLIENT_SECRET --type SecureString --overwrite --value "..."
+# Optional: Sentry error tracking (api, worker, web server and browser). One project is enough.
+aws ssm put-parameter --name $P/SENTRY_DSN          --type SecureString --overwrite --value "https://<key>@o<n>.ingest.us.sentry.io/<project>"
 ```
 
-The deploy workflow renders every parameter under the prefix into the host's `.env`.
+The deploy workflow renders every parameter under the prefix into the host's `.env`. Optional parameters (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SENTRY_DSN`) that still hold `CHANGE_ME` are left out, so those integrations stay off.
 
 ## 4. Email
 
