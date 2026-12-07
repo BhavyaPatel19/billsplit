@@ -114,6 +114,25 @@ resource "aws_cloudwatch_metric_alarm" "app_unhealthy" {
   ok_actions          = [aws_sns_topic.alerts.arn]
 }
 
+# ---- Backups (pushed by infra/ops/backup.sh after each successful upload) -------------------
+# Missing data counts as failing, so the alarm fires once no backup has succeeded for 26 hours.
+
+resource "aws_cloudwatch_metric_alarm" "backup_missing" {
+  alarm_name          = "${local.name}-backup-missing"
+  alarm_description   = "No successful Postgres backup to S3 in the last 26 hours (runbook: docs/runbook.md#backup-missing)"
+  namespace           = local.metrics_namespace
+  metric_name         = "BackupSucceeded"
+  statistic           = "Sum"
+  period              = 3600
+  evaluation_periods  = 26
+  datapoints_to_alarm = 26
+  threshold           = 1
+  comparison_operator = "LessThanThreshold"
+  treat_missing_data  = "breaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+}
+
 # Spend guardrail: AWS Budgets is a global service and works from any provider region.
 resource "aws_budgets_budget" "monthly" {
   name         = "${local.name}-monthly"

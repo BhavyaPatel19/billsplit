@@ -97,6 +97,9 @@ jobs:
           IMAGE_TAG=ci ECR_REGISTRY=example.invalid AWS_REGION=us-west-2 APP_HOST=example.com \
             docker compose -f docker/compose.prod.yml config --quiet
 
+      - name: Host ops scripts pass shellcheck
+        run: shellcheck -x -P infra/ops infra/ops/*.sh
+
       - name: Caddyfile is valid
         run: |
           docker run --rm -v "$PWD/docker/Caddyfile:/etc/caddy/Caddyfile:ro" -e APP_HOST=example.com \
@@ -136,6 +139,17 @@ jobs:
           curl -sf localhost:8025/api/v1/messages | grep -q 'Verify your email'
           docker compose -f docker/compose.yml --env-file .env --profile app ps --status running --services | grep -qx worker
           echo "stack smoke test passed"
+
+      # The same scripts the production host runs nightly and weekly (infra/ops), against the
+      # stack's freshly migrated database with the sign-up above in it.
+      - name: Backup and restore check
+        run: |
+          set -euo pipefail
+          PG=$(docker compose -f docker/compose.yml --env-file .env ps -q postgres)
+          bash infra/ops/backup.sh --container "$PG" --out-dir "$RUNNER_TEMP/backups"
+          MIGRATIONS=$(find packages/db/migrations -maxdepth 1 -name '*.sql' | wc -l)
+          bash infra/ops/restore-check.sh --file "$(find "$RUNNER_TEMP/backups" -name '*.dump')" \
+            --max-age-hours 1 --min-migrations "$MIGRATIONS"
 
       - name: Logs on failure
         if: failure()
