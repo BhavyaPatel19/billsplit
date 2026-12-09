@@ -82,9 +82,13 @@ data "aws_iam_policy_document" "github_deploy" {
   }
 
   statement {
-    sid       = "ReadRuntimeConfig"
-    actions   = ["ssm:GetParametersByPath", "ssm:GetParameter", "ssm:GetParameters"]
-    resources = ["arn:aws:ssm:${local.region}:${local.account_id}:parameter${local.ssm_prefix}/*"]
+    sid     = "ReadRuntimeConfig"
+    actions = ["ssm:GetParametersByPath", "ssm:GetParameter", "ssm:GetParameters"]
+    # GetParametersByPath is authorized on the path itself, the other two on the parameters in it.
+    resources = [
+      "arn:aws:ssm:${local.region}:${local.account_id}:parameter${local.ssm_prefix}",
+      "arn:aws:ssm:${local.region}:${local.account_id}:parameter${local.ssm_prefix}/*",
+    ]
   }
 
   statement {

@@ -4,6 +4,10 @@
 APP_DIR="${APP_DIR:-/opt/billsplit}"
 METRICS_NAMESPACE="BillSplit"
 
+# When started through SSM Run Command, this variable can point the AWS CLI at the account's default
+# host-management role. Without it the CLI uses the instance profile, which has our permissions.
+unset AWS_SHARED_CREDENTIALS_FILE
+
 # Reads one key from the deploy-rendered .env without sourcing it (values may contain spaces
 # and angle brackets, e.g. EMAIL_FROM).
 env_value() {
