@@ -69,6 +69,14 @@ describe("evaluateDraft (simple)", () => {
     ]);
   });
 
+  it("sends the category only when one was picked", () => {
+    const plain = evaluateDraft(base(), "USD", 2);
+    const picked = evaluateDraft(base({ category: "groceries" }), "USD", 2);
+    if (!plain.ok || !picked.ok) throw new Error();
+    expect(plain.input).not.toHaveProperty("category");
+    expect(picked.input.category).toBe("groceries");
+  });
+
   it("supports exact, percent and shares", () => {
     expect(
       evaluateDraft(

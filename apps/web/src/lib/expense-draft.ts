@@ -1,5 +1,6 @@
 import type {
   AdjustmentInput,
+  ExpenseCategory,
   ExpenseInput,
   GroupDetail,
   Receipt,
@@ -37,6 +38,8 @@ export interface LineDraft {
 export interface ExpenseDraft {
   mode: "simple" | "itemized";
   description: string;
+  /** Left out: the API files it under "other". */
+  category?: ExpenseCategory;
   spentOn: string;
   payerId: string;
   /** Simple mode. */
@@ -189,6 +192,7 @@ export function evaluateDraft(d: ExpenseDraft, currency: string, digits: number)
 
     const input: ExpenseInput = {
       description,
+      ...(d.category ? { category: d.category } : {}),
       payerId: d.payerId,
       items,
       adjustments,

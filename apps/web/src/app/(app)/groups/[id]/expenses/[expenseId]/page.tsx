@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExpenseDetailSchema, GroupDetailSchema } from "@billsplit/contracts";
 import { Card } from "@/components/ui/card";
+import { CATEGORY_LABELS } from "@/lib/insights";
 import { money } from "@/lib/money";
 import { serverApi } from "@/lib/server-api";
 import { DeleteExpenseButton } from "./delete-button";
@@ -41,7 +42,8 @@ export default async function ExpensePage({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{expense.description}</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            {fmt(expense.totalCents)} paid by {name(expense.payerId)} on {expense.spentOn}
+            {fmt(expense.totalCents)} paid by {name(expense.payerId)} on {expense.spentOn} ·{" "}
+            {CATEGORY_LABELS[expense.category]}
             {expense.version > 1 ? ` · edited (version ${expense.version})` : ""}
           </p>
         </div>

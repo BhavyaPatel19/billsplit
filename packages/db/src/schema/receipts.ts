@@ -12,6 +12,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "./auth.js";
+import { tsvector } from "./types.js";
 import { groups, participants } from "./groups.js";
 
 /**
@@ -57,6 +58,12 @@ export const receipts = pgTable(
     ocr: jsonb(),
     /** OCR cost in millionths of a US dollar, so cheap calls are not rounded to zero. */
     ocrCostMicroUsd: bigint({ mode: "number" }),
+    /** Merchant plus item descriptions from the OCR, for archive search. */
+    search: tsvector()
+      .notNull()
+      .generatedAlwaysAs(
+        sql`to_tsvector('simple'::regconfig, coalesce(ocr->>'merchant', '') || ' ' || coalesce(jsonb_path_query_array(ocr, '$.items[*].description')::text, ''))`,
+      ),
     /** Why processing failed, safe to show the uploader. */
     error: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -68,6 +75,7 @@ export const receipts = pgTable(
   (t) => [
     index("receipts_group_created_idx").on(t.groupId, t.createdAt),
     index("receipts_requester_created_idx").on(t.requestedByUserId, t.createdAt),
+    index("receipts_search_idx").using("gin", t.search),
     check("receipts_size_positive", sql`${t.sizeBytes} > 0`),
   ],
 );

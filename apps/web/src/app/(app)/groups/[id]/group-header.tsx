@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, FileText, Link2, Trash2 } from "lucide-react";
+import { ArrowLeft, ChartColumn, FileText, Link2, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -70,6 +70,35 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <form
+            action={`/groups/${group.id}/search`}
+            method="get"
+            role="search"
+            className="flex items-center"
+          >
+            <label className="sr-only" htmlFor="group-search">
+              Search expenses and receipts
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
+                aria-hidden
+              />
+              <input
+                id="group-search"
+                type="search"
+                name="q"
+                maxLength={200}
+                placeholder="Search bills, items, stores"
+                className="h-10 w-56 rounded-md border border-zinc-300 bg-white pl-8 pr-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+            </div>
+          </form>
+          <Link href={`/groups/${group.id}/insights`}>
+            <Button variant="ghost">
+              <ChartColumn className="size-4" aria-hidden /> Insights
+            </Button>
+          </Link>
           <Link href={`/groups/${group.id}/report`}>
             <Button variant="ghost">
               <FileText className="size-4" aria-hidden /> Report

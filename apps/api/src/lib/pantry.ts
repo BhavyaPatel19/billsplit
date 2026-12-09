@@ -43,6 +43,7 @@ export function pantryExpenseInput(
 
   return {
     description: run.description,
+    category: "groceries",
     spentOn: run.boughtOn,
     payerId: resolve(run.payerId),
     items: merged.map((item) => ({
