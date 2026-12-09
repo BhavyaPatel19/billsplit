@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "AWS region for the state bucket. Keep it identical to the main module's region."
   type        = string
-  default     = "us-west-2"
+  default     = "us-east-2"
 }
 
 variable "name_prefix" {

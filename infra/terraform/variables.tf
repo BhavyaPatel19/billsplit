@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Region for every resource. Keep it identical to the bootstrap module."
   type        = string
-  default     = "us-west-2"
+  default     = "us-east-2"
 }
 
 variable "environment" {

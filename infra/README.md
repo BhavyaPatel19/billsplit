@@ -2,7 +2,7 @@
 
 Everything BillSplit needs on AWS, as Terraform. One ARM EC2 host runs the Docker Compose stack behind Caddy (automatic HTTPS); S3 holds receipt photos and database backups; ECR holds images; SSM Parameter Store holds secrets; GitHub Actions deploys through an OIDC role, so no AWS keys ever live in GitHub. Design rationale: [ADR 0002](../docs/adr/0002-single-ec2-compose.md).
 
-## Monthly cost (us-west-2, on demand)
+## Monthly cost (us-east-2, on demand)
 
 | Item                               |     USD |
 | ---------------------------------- | ------: |

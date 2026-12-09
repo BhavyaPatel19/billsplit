@@ -2,7 +2,7 @@
 
 How to operate BillSplit in production: one ARM EC2 host running Docker Compose behind Caddy, set up by [infra/terraform](../infra/terraform) and deployed by GitHub Actions. Setup from scratch is in [infra/README.md](../infra/README.md).
 
-Most commands run on your Mac with the AWS CLI (`aws configure`, region `us-west-2`) from `infra/terraform`. Commands marked **(host)** run in a shell on the instance:
+Most commands run on your Mac with the AWS CLI signed in through the browser (`aws login --profile billsplit`, then `export AWS_PROFILE=billsplit`; region `us-east-2`) from `infra/terraform`. Commands marked **(host)** run in a shell on the instance:
 
 ```bash
 cd infra/terraform
