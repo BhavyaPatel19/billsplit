@@ -1,14 +1,17 @@
-import { ClaudeOcrProvider, type ClaudeOcrOptions } from "./claude.js";
+import { ClaudeOcrProvider, ESCALATION_CLAUDE_OCR_MODEL, type ClaudeOcrOptions } from "./claude.js";
+import { EscalatingOcrProvider } from "./escalating.js";
 import { FixtureOcrProvider, type FixtureOcrOptions } from "./fixture.js";
 import type { OcrProvider } from "./types.js";
 
 export {
   ClaudeOcrProvider,
   DEFAULT_CLAUDE_OCR_MODEL,
+  ESCALATION_CLAUDE_OCR_MODEL,
   SERVER_FALLBACK_BETA,
   type BetaMessagesParser,
   type ClaudeOcrOptions,
 } from "./claude.js";
+export { EscalatingOcrProvider, needsSecondLook } from "./escalating.js";
 export { FixtureOcrProvider, type FixtureOcrOptions } from "./fixture.js";
 export { ratesForModel, summarizeBetaUsage } from "./pricing.js";
 export {
@@ -38,6 +41,7 @@ export interface CreateOcrProviderOptions {
   /** Explicitly choose a backend; defaults to `"claude"` when `apiKey` is present, else `"fixture"`. */
   provider?: "claude" | "fixture";
   apiKey?: string;
+  /** Setting `model` here uses that model alone, without a second read of doubtful receipts. */
   claude?: Omit<ClaudeOcrOptions, "apiKey">;
   fixture?: FixtureOcrOptions;
 }
@@ -47,8 +51,14 @@ export function createOcrProvider(options: CreateOcrProviderOptions = {}): OcrPr
   if (kind === "fixture") {
     return new FixtureOcrProvider(options.fixture);
   }
-  return new ClaudeOcrProvider({
+  const claude = {
     ...options.claude,
     ...(options.apiKey ? { apiKey: options.apiKey } : {}),
-  });
+  };
+  const first = new ClaudeOcrProvider(claude);
+  if (claude.model) return first;
+  return new EscalatingOcrProvider(
+    first,
+    new ClaudeOcrProvider({ ...claude, model: ESCALATION_CLAUDE_OCR_MODEL }),
+  );
 }

@@ -5,6 +5,8 @@ import type { OcrUsage } from "./types.js";
 interface ModelRates {
   inputMicroUsdPerToken: number;
   outputMicroUsdPerToken: number;
+  /** Defaults to a tenth of the input rate. */
+  cacheReadMicroUsdPerToken?: number;
 }
 
 const DEFAULT_RATES: ModelRates = {
@@ -12,15 +14,24 @@ const DEFAULT_RATES: ModelRates = {
   outputMicroUsdPerToken: 25,
 };
 
+/** First matching prefix wins, so a newer model goes above the family it belongs to. */
 const MODEL_RATE_PREFIXES: ReadonlyArray<readonly [string, ModelRates]> = [
+  [
+    "claude-opus-5-5",
+    { inputMicroUsdPerToken: 4, outputMicroUsdPerToken: 20, cacheReadMicroUsdPerToken: 0.2 },
+  ],
   ["claude-opus-5", { inputMicroUsdPerToken: 5, outputMicroUsdPerToken: 25 }],
   ["claude-opus-4-8", { inputMicroUsdPerToken: 5, outputMicroUsdPerToken: 25 }],
   ["claude-opus-4-7", { inputMicroUsdPerToken: 5, outputMicroUsdPerToken: 25 }],
   ["claude-opus-4-6", { inputMicroUsdPerToken: 5, outputMicroUsdPerToken: 25 }],
   ["claude-opus-4-5", { inputMicroUsdPerToken: 5, outputMicroUsdPerToken: 25 }],
-  ["claude-sonnet-5", { inputMicroUsdPerToken: 3, outputMicroUsdPerToken: 15 }],
+  [
+    "claude-sonnet-5-5",
+    { inputMicroUsdPerToken: 2, outputMicroUsdPerToken: 10, cacheReadMicroUsdPerToken: 0.1 },
+  ],
+  ["claude-sonnet-5", { inputMicroUsdPerToken: 2, outputMicroUsdPerToken: 10 }],
   ["claude-sonnet-4", { inputMicroUsdPerToken: 3, outputMicroUsdPerToken: 15 }],
-  ["claude-haiku-5", { inputMicroUsdPerToken: 1, outputMicroUsdPerToken: 5 }],
+  ["claude-haiku-5-5", { inputMicroUsdPerToken: 0.1, outputMicroUsdPerToken: 0.5 }],
   ["claude-haiku-4-5", { inputMicroUsdPerToken: 1, outputMicroUsdPerToken: 5 }],
 ];
 
@@ -61,7 +72,7 @@ export function summarizeBetaUsage(
     outputTokens * rates.outputMicroUsdPerToken +
     ephemeral5m * rates.inputMicroUsdPerToken * 1.25 +
     ephemeral1h * rates.inputMicroUsdPerToken * 2 +
-    cacheReadInputTokens * rates.inputMicroUsdPerToken * 0.1;
+    cacheReadInputTokens * (rates.cacheReadMicroUsdPerToken ?? rates.inputMicroUsdPerToken * 0.1);
 
   return {
     servingModel,
