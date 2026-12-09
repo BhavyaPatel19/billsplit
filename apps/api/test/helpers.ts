@@ -7,6 +7,7 @@ import { createAuth } from "../src/auth.js";
 import { InMemoryMailer } from "../src/email.js";
 import { InMemoryReceiptJobs } from "../src/jobs.js";
 import { loadEnv, type Env } from "../src/env.js";
+import { FixtureFxProvider, FxRates } from "../src/fx.js";
 import { Notifier } from "../src/notifications.js";
 import { RecurringPoster } from "../src/recurring.js";
 
@@ -18,6 +19,9 @@ export interface TestContext {
   jobs: InMemoryReceiptJobs;
   notifier: Notifier;
   recurring: RecurringPoster;
+  /** Fixed rates; set `fxProvider.down` to simulate an outage. Never touches the network. */
+  fxProvider: FixtureFxProvider;
+  fx: FxRates;
   db: DbHandle;
   stop(): Promise<void>;
 }
@@ -49,7 +53,9 @@ export async function startTestContext(overrides: NodeJS.ProcessEnv = {}): Promi
   const jobs = new InMemoryReceiptJobs();
   const notifier = new Notifier(db.db, mailer, env, logger);
   const recurring = new RecurringPoster(db.db, notifier, logger);
-  const app = createApp({ env, logger, db: db.db, auth, storage, jobs, notifier, recurring });
+  const fxProvider = new FixtureFxProvider();
+  const fx = new FxRates(db.db, fxProvider, logger);
+  const app = createApp({ env, logger, db: db.db, auth, storage, jobs, notifier, recurring, fx });
 
   return {
     app,
@@ -59,6 +65,8 @@ export async function startTestContext(overrides: NodeJS.ProcessEnv = {}): Promi
     jobs,
     notifier,
     recurring,
+    fxProvider,
+    fx,
     db,
     stop: async () => {
       await notifier.idle();

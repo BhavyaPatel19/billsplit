@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { CurrencySchema } from "./groups.js";
+import {
+  CurrencySchema,
+  FxRateSchema,
+  FxSnapshotSchema,
+  OriginalAmountSchema,
+} from "./currency.js";
 
 /** Amount in minor units (cents). Always an integer. */
 export const CentsSchema = z.int().describe("Amount in minor units (cents)");
@@ -106,6 +111,24 @@ export const ExpenseInputSchema = z.object({
 });
 export type ExpenseInput = z.infer<typeof ExpenseInputSchema>;
 
+/**
+ * Currency fields of a request that may be in another currency than the group's. With neither,
+ * the amounts are in the group's currency (or, on an edit, the expense's current currency).
+ */
+const ForeignCurrencyFields = {
+  /** ISO 4217 code the amounts are in; defaults to the group's currency. */
+  currency: CurrencySchema.optional(),
+  /**
+   * A rate typed in by hand (group-currency units per one unit of `currency`). Without it the
+   * API looks up the reference rate for the date and answers 503 if the source is down.
+   */
+  fxRate: FxRateSchema.optional(),
+};
+
+/** POST/PUT body of an expense: the split plus the currency it was paid in. */
+export const ExpenseBodySchema = ExpenseInputSchema.extend(ForeignCurrencyFields);
+export type ExpenseBody = z.infer<typeof ExpenseBodySchema>;
+
 /** Participant id -> amount. */
 export const AmountsByParticipantSchema = z.record(z.string(), CentsSchema);
 
@@ -122,11 +145,16 @@ export const ExpenseSummarySchema = z.object({
   version: z.int().min(1),
   description: z.string(),
   category: ExpenseCategorySchema,
+  /** The group's currency; `totalCents` and the shares are in it. */
   currency: CurrencySchema,
   spentOn: z.iso.date(),
   payerId: z.uuid(),
   totalCents: CentsSchema,
   shares: z.array(ExpenseShareSchema),
+  /** The bill as entered, when it was in another currency (null when in the group's). */
+  original: OriginalAmountSchema.nullable(),
+  /** The rate `original` was converted with, frozen when saved (null when not converted). */
+  fx: FxSnapshotSchema.nullable(),
   /** The recurring schedule that posted it, if any. */
   recurringId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),
@@ -134,6 +162,7 @@ export const ExpenseSummarySchema = z.object({
 });
 export type ExpenseSummary = z.infer<typeof ExpenseSummarySchema>;
 
+/** Items and adjustments are in the original currency (`original.currency` when set). */
 export const ExpenseDetailSchema = ExpenseSummarySchema.extend({
   items: z.array(
     ExpenseItemInputSchema.extend({
@@ -170,8 +199,10 @@ export const CreateSettlementBodySchema = z
   .object({
     fromId: ParticipantId,
     toId: ParticipantId,
+    /** In `currency` minor units (the group's currency unless `currency` says otherwise). */
     amountCents: CentsSchema.positive(),
     note: z.string().trim().max(200).optional(),
+    ...ForeignCurrencyFields,
   })
   .refine((b) => b.fromId !== b.toId, { path: ["toId"], message: "Pick two different people" });
 export type CreateSettlementBody = z.infer<typeof CreateSettlementBodySchema>;
@@ -180,8 +211,12 @@ export const SettlementSchema = z.object({
   id: z.uuid(),
   fromId: z.uuid(),
   toId: z.uuid(),
+  /** In the group's currency. */
   amountCents: CentsSchema,
   currency: CurrencySchema,
+  /** The payment as entered, when it was in another currency. */
+  original: OriginalAmountSchema.nullable(),
+  fx: FxSnapshotSchema.nullable(),
   note: z.string().nullable(),
   createdAt: z.iso.datetime(),
 });

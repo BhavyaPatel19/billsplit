@@ -27,6 +27,8 @@ const expense = (
     { participantId: A, paidCents: total, owedCents: owed[0] },
     { participantId: B, paidCents: 0, owedCents: owed[1] },
   ],
+  original: null,
+  fx: null,
   recurringId: null,
   createdAt: `${spentOn}T12:00:00.000Z`,
   updatedAt: `${spentOn}T12:00:00.000Z`,

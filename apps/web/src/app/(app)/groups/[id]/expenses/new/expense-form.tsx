@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ExpenseDetailSchema,
+  FxQuoteSchema,
   HouseholdSplitSchema,
   RecurringExpenseSchema,
   type ExpenseCategory,
+  type FxSnapshot,
   type ProrationBasis,
   type GroupDetail,
   type HouseholdSplitInput,
@@ -25,11 +27,13 @@ import {
   evaluateDraft,
   evenPercents,
   monthOf,
+  receiptCurrency,
   receiptToExpenseDraft,
   type ExpenseDraft,
   type LineDraft,
   type SplitDraft,
 } from "@/lib/expense-draft";
+import { currencyOptions, describeRate, parseRate, previewConversion } from "@/lib/fx";
 import { money } from "@/lib/money";
 import { REPEAT_OPTIONS, toRecurringBody, type RepeatChoice } from "@/lib/recurring";
 import { cn } from "@/lib/utils";
@@ -57,8 +61,6 @@ export function ExpenseForm({
     () => new Map(group.participants.map((p) => [p.id, p.isMe ? "You" : p.displayName])),
     [group.participants],
   );
-  const digits = currencyDigits(group.currency);
-
   const newLine = (): LineDraft => ({
     key: newKey(),
     name: "",
@@ -92,10 +94,54 @@ export function ExpenseForm({
   const [repeatUntil, setRepeatUntil] = useState("");
   const repeating = repeat !== "none";
 
-  const result = useMemo(
-    () => evaluateDraft(draft, group.currency, digits),
-    [draft, group.currency, digits],
+  // The currency the amounts are typed in. Repeating bills post in the group's currency.
+  const [pickedCurrency, setPickedCurrency] = useState(() =>
+    receiptCurrency(initialReceipt, group),
   );
+  const currency = repeating ? group.currency : pickedCurrency;
+  const foreign = currency !== group.currency;
+  const digits = currencyDigits(currency);
+
+  const result = useMemo(() => evaluateDraft(draft, currency, digits), [draft, currency, digits]);
+
+  // The reference rate the API will save with (fetched through the API: the CSP keeps the
+  // browser on its own origin), or a rate typed in by hand.
+  const quoteKey = foreign ? `${currency}:${draft.spentOn}` : null;
+  const [quote, setQuote] = useState<{ key: string; fx?: FxSnapshot; error?: string } | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualRate, setManualRate] = useState("");
+  useEffect(() => {
+    if (!quoteKey) return;
+    let cancelled = false;
+    const query = new URLSearchParams({ from: currency });
+    if (draft.spentOn) query.set("on", draft.spentOn);
+    api(`/groups/${group.id}/fx?${query}`, FxQuoteSchema)
+      .then(({ rate, source, asOf }) => {
+        if (!cancelled) setQuote({ key: quoteKey, fx: { rate, source, asOf } });
+      })
+      .catch((err: unknown) => {
+        if (!cancelled)
+          setQuote({
+            key: quoteKey,
+            error: err instanceof ApiClientError ? err.message : "Could not look up the rate",
+          });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [quoteKey, currency, draft.spentOn, group.id]);
+  const currentQuote = quote && quote.key === quoteKey ? quote : null;
+  const manualOn = foreign && (manualOpen || Boolean(currentQuote?.error));
+  const typedRate = manualOn ? parseRate(manualRate) : null;
+  const fx: FxSnapshot | null = !foreign
+    ? null
+    : manualOn
+      ? typedRate
+        ? { rate: typedRate, source: "manual", asOf: draft.spentOn }
+        : null
+      : (currentQuote?.fx ?? null);
+  const converted =
+    fx && result.ok ? previewConversion(result.totals, fx.rate, currency, group.currency) : null;
   const set = (patch: Partial<ExpenseDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const setLine = (key: string, patch: Partial<LineDraft>) =>
     setDraft((d) => ({
@@ -133,6 +179,14 @@ export function ExpenseForm({
   const submit = async () => {
     setTouched(true);
     if (!result.ok) return;
+    if (foreign && !fx) {
+      setServerError(
+        manualOn
+          ? "Enter the exchange rate, like 1.08"
+          : "Still looking up the exchange rate. Try again in a moment.",
+      );
+      return;
+    }
     setSubmitting(true);
     setServerError(null);
     try {
@@ -149,10 +203,16 @@ export function ExpenseForm({
     const res = await fetch(`/api/groups/${group.id}/expenses`, {
       method: "POST",
       headers: { "content-type": "application/json", "idempotency-key": idempotencyKey },
-      body: JSON.stringify(result.input),
+      body: JSON.stringify({
+        ...result.input,
+        ...(foreign ? { currency } : {}),
+        ...(foreign && fx?.source === "manual" ? { fxRate: fx.rate } : {}),
+      }),
     });
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
+      // The rate source went down between the preview and the save: offer a typed-in rate.
+      if (res.status === 503 || res.status === 422) setManualOpen(true);
       throw new ApiClientError(res.status, body.error ?? "Could not save the expense");
     }
     const expense = ExpenseDetailSchema.parse(await res.json());
@@ -171,8 +231,7 @@ export function ExpenseForm({
   };
 
   const receiptCurrencyMismatch =
-    initialReceipt?.ocr?.currency &&
-    initialReceipt.ocr.currency.toUpperCase() !== group.currency.toUpperCase();
+    initialReceipt?.ocr?.currency && receiptCurrency(initialReceipt, group) !== group.currency;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -233,8 +292,9 @@ export function ExpenseForm({
             ) : null}
             {receiptCurrencyMismatch ? (
               <Alert tone="info">
-                Receipt shows {initialReceipt.ocr?.currency}, while this group uses {group.currency}
-                . Amounts were imported numerically — convert to {group.currency} if needed.
+                This receipt is in {receiptCurrency(initialReceipt, group)} and the group uses{" "}
+                {group.currency}. It is saved in {receiptCurrency(initialReceipt, group)} and
+                converted at the reference rate for its date; balances use the converted amount.
               </Alert>
             ) : null}
           </Card>
@@ -311,20 +371,59 @@ export function ExpenseForm({
               ) : null}
             </div>
           )}
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            Paid by
-            <select
-              className={inputClass}
-              value={draft.payerId}
-              onChange={(e) => set({ payerId: e.target.value })}
-            >
-              {group.participants.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {nameOf.get(p.id)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Paid by
+              <select
+                className={inputClass}
+                value={draft.payerId}
+                onChange={(e) => set({ payerId: e.target.value })}
+              >
+                {group.participants.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {nameOf.get(p.id)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Currency
+              <select
+                className={inputClass}
+                value={currency}
+                disabled={repeating}
+                title={repeating ? "Repeating bills are in the group's currency" : undefined}
+                onChange={(e) => {
+                  setPickedCurrency(e.target.value);
+                  setManualOpen(false);
+                  setManualRate("");
+                }}
+              >
+                {currencyOptions(group.currency).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {foreign ? (
+            <FxPanel
+              from={currency}
+              to={group.currency}
+              fx={fx}
+              loading={!currentQuote && !manualOn}
+              error={currentQuote?.error ?? null}
+              manualOn={manualOn}
+              manualRate={manualRate}
+              onManualRate={setManualRate}
+              onManual={(on) => {
+                setManualOpen(on);
+                if (!on) setManualRate("");
+              }}
+              canUseReference={!currentQuote?.error}
+            />
+          ) : null}
           <div
             className="flex gap-1 rounded-lg bg-zinc-100 p-1 text-sm dark:bg-zinc-800"
             role="tablist"
@@ -352,7 +451,7 @@ export function ExpenseForm({
         {draft.mode === "simple" ? (
           <Card className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5 text-sm font-medium">
-              Amount ({group.currency})
+              Amount ({currency})
               <input
                 inputMode="decimal"
                 className={inputClass}
@@ -500,16 +599,35 @@ export function ExpenseForm({
                 {Object.entries(result.totals).map(([pid, amount]) => (
                   <li key={pid} className="flex justify-between gap-3">
                     <span>{nameOf.get(pid)}</span>
-                    <span className="font-mono tabular-nums">{money(amount, group.currency)}</span>
+                    <span className="text-right font-mono tabular-nums">
+                      {money(amount, currency)}
+                      {converted ? (
+                        <span className="block text-xs text-zinc-500">
+                          {money(converted.perPerson[pid] ?? 0, group.currency)}
+                        </span>
+                      ) : null}
+                    </span>
                   </li>
                 ))}
               </ul>
               <div className="flex justify-between border-t border-zinc-200 pt-2 text-sm font-medium dark:border-zinc-800">
                 <span>Total</span>
-                <span className="font-mono tabular-nums">
-                  {money(result.total, group.currency)}
+                <span className="text-right font-mono tabular-nums">
+                  {money(result.total, currency)}
+                  {converted ? (
+                    <span className="block text-xs" data-testid="converted-total">
+                      = {money(converted.total, group.currency)}
+                    </span>
+                  ) : null}
                 </span>
               </div>
+              {foreign ? (
+                <p className="text-xs text-zinc-500">
+                  {fx
+                    ? `Balances use ${group.currency}. ${describeRate(fx, currency, group.currency)}.`
+                    : `Balances use ${group.currency}; the converted amounts appear once there is a rate.`}
+                </p>
+              ) : null}
             </>
           ) : (
             <p className={cn("text-sm", touched ? "text-red-600" : "text-zinc-500")}>
@@ -527,6 +645,79 @@ export function ExpenseForm({
 }
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/** The rate a foreign-currency bill is converted with: the reference rate, or one typed in. */
+function FxPanel({
+  from,
+  to,
+  fx,
+  loading,
+  error,
+  manualOn,
+  manualRate,
+  onManualRate,
+  onManual,
+  canUseReference,
+}: {
+  from: string;
+  to: string;
+  fx: FxSnapshot | null;
+  loading: boolean;
+  error: string | null;
+  manualOn: boolean;
+  manualRate: string;
+  onManualRate: (rate: string) => void;
+  onManual: (on: boolean) => void;
+  canUseReference: boolean;
+}) {
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-md bg-zinc-50 p-3 text-sm dark:bg-zinc-900"
+      data-testid="fx-panel"
+    >
+      {manualOn ? (
+        <>
+          {error ? <p className="text-red-600 dark:text-red-400">{error}</p> : null}
+          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            {`${to} for 1 ${from}`}
+            <input
+              inputMode="decimal"
+              className={inputClass}
+              placeholder="1.08"
+              value={manualRate}
+              onChange={(e) => onManualRate(e.target.value)}
+            />
+          </label>
+          {canUseReference ? (
+            <button
+              type="button"
+              className="self-start text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+              onClick={() => onManual(false)}
+            >
+              Use the reference rate
+            </button>
+          ) : null}
+        </>
+      ) : loading ? (
+        <p className="text-zinc-500">Looking up the {from} rate…</p>
+      ) : fx ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>{describeRate(fx, from, to)}</span>
+          <button
+            type="button"
+            className="text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+            onClick={() => onManual(true)}
+          >
+            Enter a rate instead
+          </button>
+        </div>
+      ) : null}
+      <p className="text-xs text-zinc-500">
+        The rate is saved with the expense, so its {to} amount never changes later.
+      </p>
+    </div>
+  );
+}
 
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;

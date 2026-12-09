@@ -34,7 +34,9 @@ export type SplitErrorCode =
   /** Net balances do not sum to zero, so no set of transfers can settle them. */
   | "UNBALANCED"
   /** A date is malformed, or a date range ends before it starts. */
-  | "INVALID_DATE";
+  | "INVALID_DATE"
+  /** An exchange rate is not a positive decimal in the supported format. */
+  | "INVALID_RATE";
 
 /**
  * Error thrown for every rejected input in `@billsplit/split-engine`.

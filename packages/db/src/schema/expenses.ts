@@ -7,6 +7,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   primaryKey,
@@ -34,6 +35,26 @@ export const expenseCategory = pgEnum("expense_category", [
   "transport",
   "other",
 ]);
+
+/**
+ * The FX snapshot of an amount entered in another currency than the group's. All null when it
+ * was entered in the group's currency. The rate is an exact decimal string (group-currency units
+ * per original unit), frozen when saved, so balances never move when market rates do.
+ */
+const fxColumns = () => ({
+  /** ISO 4217 code the amount was entered in. */
+  originalCurrency: char({ length: 3 }),
+  fxRate: numeric({ precision: 24, scale: 12 }),
+  /** "ecb" (reference rate) or "manual" (typed in). */
+  fxSource: text(),
+  /** The day the rate is for. */
+  fxAsOf: date({ mode: "string" }),
+});
+
+const fxChecks = (name: string, t: { fxRate: AnyPgColumn; originalCurrency: AnyPgColumn }) => [
+  check(`${name}_fx_rate_positive`, sql`${t.fxRate} is null or ${t.fxRate} > 0`),
+  check(`${name}_fx_complete`, sql`(${t.originalCurrency} is null) = (${t.fxRate} is null)`),
+];
 
 /**
  * An expense is a stable identity; its content lives in immutable versions. Editing creates a
@@ -78,6 +99,7 @@ export const expenseVersions = pgTable(
       .references(() => expenses.id, { onDelete: "cascade" }),
     version: integer().notNull(),
     description: text().notNull(),
+    /** The group's currency: `totalCents` and the shares are in it, and balances add them up. */
     currency: char({ length: 3 }).notNull(),
     spentOn: date({ mode: "string" }).notNull(),
     payerId: uuid()
@@ -85,8 +107,14 @@ export const expenseVersions = pgTable(
       .references(() => participants.id),
     totalCents: cents().notNull(),
     category: expenseCategory().notNull().default("other"),
-    /** The validated request (items, splits, adjustments); the split engine recomputes from it. */
+    /**
+     * The validated request (items, splits, adjustments) in the original currency; the split
+     * engine recomputes the per-item breakdown from it.
+     */
     input: jsonb().notNull(),
+    /** Total in `originalCurrency` minor units, when the bill was in another currency. */
+    originalTotalCents: cents(),
+    ...fxColumns(),
     /**
      * Description plus item names, for archive search. 'simple' config: no stemming or stop
      * words, so merchant names and non-English items match as typed.
@@ -101,6 +129,7 @@ export const expenseVersions = pgTable(
   },
   (t) => [
     unique("expense_versions_expense_version_uq").on(t.expenseId, t.version),
+    ...fxChecks("expense_versions", t),
     index("expense_versions_search_idx").using("gin", t.search),
   ],
 );
@@ -138,8 +167,12 @@ export const settlements = pgTable(
     toId: uuid()
       .notNull()
       .references(() => participants.id),
+    /** In the group's currency (converted with the snapshot below when paid in another one). */
     amountCents: cents().notNull(),
     currency: char({ length: 3 }).notNull(),
+    /** Amount in `originalCurrency` minor units, when paid in another currency. */
+    originalAmountCents: cents(),
+    ...fxColumns(),
     note: text(),
     createdBy: uuid().references(() => participants.id, { onDelete: "set null" }),
     idempotencyKey: text(),
@@ -153,5 +186,29 @@ export const settlements = pgTable(
       .where(sql`${t.idempotencyKey} is not null`),
     check("settlements_amount_positive", sql`${t.amountCents} > 0`),
     check("settlements_distinct_parties", sql`${t.fromId} <> ${t.toId}`),
+    ...fxChecks("settlements", t),
+  ],
+);
+
+/**
+ * Reference rates already fetched, one per currency pair and requested day, so the FX source is
+ * asked at most once a day per pair and a quote shown in the form matches the one saved.
+ */
+export const fxRates = pgTable(
+  "fx_rates",
+  {
+    base: char({ length: 3 }).notNull(),
+    quote: char({ length: 3 }).notNull(),
+    /** The day that was asked for. */
+    day: date({ mode: "string" }).notNull(),
+    rate: numeric({ precision: 24, scale: 12 }).notNull(),
+    /** The publication day of the rate (the last business day on or before `day`). */
+    asOf: date({ mode: "string" }).notNull(),
+    source: text().notNull(),
+    fetchedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.base, t.quote, t.day] }),
+    check("fx_rates_rate_positive", sql`${t.rate} > 0`),
   ],
 );

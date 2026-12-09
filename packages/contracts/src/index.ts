@@ -1,6 +1,7 @@
 export * from "./account.js";
 export * from "./activity.js";
 export * from "./claims.js";
+export * from "./currency.js";
 export * from "./expenses.js";
 export * from "./groups.js";
 export * from "./health.js";

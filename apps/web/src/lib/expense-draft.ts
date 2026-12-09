@@ -17,6 +17,7 @@ import {
   SplitError,
   type Split,
 } from "@billsplit/split-engine";
+import { isCurrency } from "./fx";
 
 /** How one amount is divided in the form. Values are what the user typed. */
 export interface SplitDraft {
@@ -295,6 +296,12 @@ export function splitFromClaims(claims: ReceiptClaim[], everyone: readonly strin
  * Whole-number quantities whose total divides evenly preserve unit price × qty; fractional or
  * bundled prices fall back to quantity `1` at the full line price so totals always match to the cent.
  */
+/** The currency a scanned receipt is in: what OCR read, if it is a known code; else the group's. */
+export function receiptCurrency(receipt: Receipt | null, group: GroupDetail): string {
+  const read = receipt?.ocr?.currency?.toUpperCase();
+  return isCurrency(read) ? read : group.currency;
+}
+
 export function receiptToExpenseDraft(
   receipt: Receipt,
   group: GroupDetail,
@@ -303,7 +310,8 @@ export function receiptToExpenseDraft(
 ): ExpenseDraft {
   const ocr = receipt.ocr;
   const everyone = group.participants.map((p) => p.id);
-  const digits = currencyDigits(group.currency);
+  // OCR amounts are in the receipt's own minor units; the form keeps that currency.
+  const digits = currencyDigits(receiptCurrency(receipt, group));
   const spentOn =
     ocr?.date && /^\d{4}-\d{2}-\d{2}$/.test(ocr.date)
       ? ocr.date

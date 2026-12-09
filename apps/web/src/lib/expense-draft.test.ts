@@ -5,6 +5,7 @@ import {
   evenPercents,
   formatInputAmount,
   monthOf,
+  receiptCurrency,
   receiptToExpenseDraft,
   splitFromClaims,
   type ExpenseDraft,
@@ -335,6 +336,15 @@ describe("receiptToExpenseDraft", () => {
         split: { kind: "equal", people: [A, B, R], values: {} },
       },
     ]);
+
+    // A receipt in yen keeps its currency, and its amounts have no minor unit.
+    expect(receiptCurrency(receipt, group)).toBe("USD");
+    const yen: Receipt = { ...receipt, ocr: { ...receipt.ocr!, currency: "jpy" } };
+    expect(receiptCurrency(yen, group)).toBe("JPY");
+    expect(receiptToExpenseDraft(yen, group, () => "k").lines[0]?.amount).toBe("400");
+    const unknown: Receipt = { ...receipt, ocr: { ...receipt.ocr!, currency: "ZZZ" } };
+    expect(receiptCurrency(unknown, group)).toBe(group.currency);
+    expect(receiptCurrency(null, group)).toBe(group.currency);
 
     const evaluated = evaluateDraft(draft, "USD", 2);
     expect(evaluated.ok).toBe(true);
