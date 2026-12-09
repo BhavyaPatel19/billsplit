@@ -17,17 +17,21 @@ import type { ReceiptJobs } from "./jobs.js";
 import type { Logger } from "./logger.js";
 import type { Notifier } from "./notifications.js";
 import type { RecurringPoster } from "./recurring.js";
+import { RateLimiter } from "./middleware/rate-limit.js";
 import { sessionMiddleware, type SessionVariables } from "./middleware/session.js";
 import { activityRoutes } from "./routes/activity.js";
 import { claimRoutes } from "./routes/claims.js";
 import { healthRoutes } from "./routes/health.js";
+import { householdRoutes } from "./routes/household.js";
 import { expenseRoutes } from "./routes/expenses.js";
 import { groupRoutes } from "./routes/groups.js";
 import { inviteRoutes } from "./routes/invites.js";
 import { meRoutes } from "./routes/me.js";
 import { unsubscribeRoutes } from "./routes/unsubscribe.js";
 import { metaRoutes } from "./routes/meta.js";
+import { pantryRoutes } from "./routes/pantry.js";
 import { receiptRoutes } from "./routes/receipts.js";
+import { reportRoutes } from "./routes/report.js";
 import { recurringRoutes } from "./routes/recurring.js";
 
 export interface AppDeps {
@@ -84,6 +88,19 @@ export function createApp({
     );
   });
 
+  // Per-IP limits. Better Auth limits its own routes (sign-in, sign-up, reset) separately.
+  const limiter = new RateLimiter(env.RATE_LIMITS_ENABLED);
+  const minute = 60_000;
+  app.use("*", limiter.middleware({ name: "all", windowMs: minute, max: 600 }));
+  // Claim links and invites are opened by people without accounts, holding only a token.
+  app.use("/claim-links/*", limiter.middleware({ name: "claim", windowMs: minute, max: 60 }));
+  app.use(
+    "/claim-links/:token/guests",
+    limiter.middleware({ name: "claim-guest", windowMs: minute, max: 10, methods: ["POST"] }),
+  );
+  app.use("/invites/*", limiter.middleware({ name: "invite", windowMs: minute, max: 30 }));
+  app.use("/unsubscribe/*", limiter.middleware({ name: "unsubscribe", windowMs: minute, max: 20 }));
+
   const dbProbe = async (): Promise<ReadinessCheck> => {
     const start = performance.now();
     try {
@@ -106,6 +123,9 @@ export function createApp({
   app.route("/", groupRoutes(db, env, claimEvents));
   app.route("/", expenseRoutes(db, notifier));
   app.route("/", recurringRoutes(db, recurring));
+  app.route("/", householdRoutes(db));
+  app.route("/", pantryRoutes(db, notifier));
+  app.route("/", reportRoutes(db));
   app.route("/", inviteRoutes(db));
   app.route("/", activityRoutes(db));
   app.route("/", receiptRoutes(db, storage, jobs, env, claimEvents));

@@ -30,6 +30,7 @@ export {
   type ExactSplit,
   type PercentSplit,
   type SharesSplit,
+  type HouseholdSplit,
   PERCENT_TOLERANCE,
   splitAmount,
   splitParticipants,
@@ -54,3 +55,12 @@ export {
   simplifyDebts,
   applyTransfers,
 } from "./ledger.js";
+export {
+  type IsoDate,
+  type DateRange,
+  type Resident,
+  type ProrationBasis,
+  type Proration,
+  prorate,
+  daysInRange,
+} from "./household.js";

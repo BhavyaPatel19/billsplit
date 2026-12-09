@@ -79,6 +79,14 @@ export class ParticipantResolver {
         };
       case "shares":
         return { kind: "shares", shares: merge(split.shares, "shares", (id) => this.resolve(id)) };
+      case "household": {
+        // A placeholder merged into someone already on the bill: keep the first entry.
+        const seen = new Set<string>();
+        const residents = split.residents
+          .map((r) => ({ ...r, participantId: this.resolve(r.participantId) }))
+          .filter((r) => !seen.has(r.participantId) && seen.add(r.participantId));
+        return { ...split, residents };
+      }
     }
   }
 }
@@ -113,6 +121,19 @@ function toEngineSplit(split: SplitInput): Split {
       return { kind: "percent", percents: split.percents };
     case "shares":
       return { kind: "shares", shares: split.shares };
+    case "household":
+      return {
+        kind: "household",
+        basis: split.basis,
+        period: split.period,
+        residents: split.residents.map((r) => ({
+          participantId: r.participantId,
+          ...(r.weight !== undefined ? { weight: r.weight } : {}),
+          ...(r.movedInOn ? { movedInOn: r.movedInOn } : {}),
+          ...(r.movedOutOn ? { movedOutOn: r.movedOutOn } : {}),
+          ...(r.away ? { away: r.away } : {}),
+        })),
+      };
   }
 }
 
@@ -246,8 +267,8 @@ export function toDetail(
   };
 }
 
-/** Load the current version and shares for a set of live expenses. */
-export async function loadExpenses(db: Db, groupId: string, expenseId?: string) {
+/** Load the current version and shares for a set of live expenses (newest first, capped). */
+export async function loadExpenses(db: Db, groupId: string, expenseId?: string, limit = 500) {
   if (expenseId !== undefined && !isUuid(expenseId)) return [];
   const rows = await db
     .select({ expense: schema.expenses, version: schema.expenseVersions })
@@ -264,7 +285,7 @@ export async function loadExpenses(db: Db, groupId: string, expenseId?: string) 
       ),
     )
     .orderBy(sql`${schema.expenseVersions.spentOn} desc`, sql`${schema.expenses.createdAt} desc`)
-    .limit(500);
+    .limit(limit);
 
   const versionIds = rows.map((r) => r.version.id);
   const shareRows = versionIds.length
