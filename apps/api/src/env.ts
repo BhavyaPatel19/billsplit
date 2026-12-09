@@ -80,7 +80,10 @@ const EnvSchema = z
      * characters of the SHA-1 leave the server). Defaults to on in production.
      */
     HIBP_ENABLED: z.enum(["true", "false"]).optional(),
-    /** Per-IP limits on public and token endpoints. Defaults to on in production. */
+    /**
+     * Per-IP limits on public and token endpoints, and Better Auth's limits on sign-in, sign-up
+     * and two-factor codes. Defaults to on in production.
+     */
     RATE_LIMITS_ENABLED: z.enum(["true", "false"]).optional(),
     /** Post recurring expenses on a schedule. Off: tests post them by hand. */
     RECURRING_ENABLED: z

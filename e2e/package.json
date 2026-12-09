@@ -1,0 +1,18 @@
+{
+  "name": "@billsplit/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:report": "playwright show-report",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint tests support playwright.config.ts"
+  },
+  "devDependencies": {
+    "@billsplit/config": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.6",
+    "typescript": "5.9.3"
+  }
+}

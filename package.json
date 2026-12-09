@@ -19,6 +19,8 @@
     "test": "turbo run test",
     "check": "turbo run lint typecheck test",
     "eval:ocr": "pnpm --filter @billsplit/ocr eval",
+    "e2e": "pnpm --filter @billsplit/e2e e2e",
+    "load:smoke": "docker run --rm --network host --add-host=host.docker.internal:host-gateway -v \"$PWD/e2e/load:/load:ro\" -e BASE_URL -e ORIGIN -e MAILPIT_URL -e VUS -e DURATION grafana/k6:2.4.0 run /load/smoke.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",

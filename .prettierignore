@@ -6,3 +6,5 @@ coverage
 pnpm-lock.yaml
 packages/db/migrations/meta
 **/.terraform
+e2e/playwright-report
+e2e/test-results
