@@ -18,7 +18,7 @@ const TOKEN_PARENTS = new Set([
 ]);
 
 const EMAIL_LOCAL_CHAR = /[\w.!#$%&'*+/=?^`{|}~-]/;
-const EMAIL_DOMAIN = /[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/y;
+const EMAIL_LABEL_CHAR = /[A-Za-z0-9-]/;
 
 /** Request headers worth keeping on an error report; everything else is dropped. */
 const SAFE_HEADERS = new Set([
@@ -53,6 +53,18 @@ export function redactUrl(url: string): string {
   return pathStart === -1 ? base : base.slice(0, pathStart) + redactPath(base.slice(pathStart));
 }
 
+/** Where the domain (two or more dot-separated labels) starting at `from` ends, or -1 if none does. */
+function domainEnd(text: string, from: number): number {
+  let end = -1;
+  for (let i = from, labelStart = from, labels = 0; ; i++) {
+    if (EMAIL_LABEL_CHAR.test(text.charAt(i))) continue;
+    if (i === labelStart) return end;
+    if (++labels >= 2) end = i;
+    if (text.charAt(i) !== ".") return end;
+    labelStart = i + 1;
+  }
+}
+
 /**
  * Replaces email addresses. Works outwards from each "@" instead of using one regex, which would
  * take quadratic time on long runs of local-part characters (error text can be attacker-supplied).
@@ -64,10 +76,10 @@ export function redactEmails(text: string): string {
     let start = at;
     while (start > done && EMAIL_LOCAL_CHAR.test(text.charAt(start - 1))) start--;
     if (start === at) continue;
-    EMAIL_DOMAIN.lastIndex = at + 1;
-    if (!EMAIL_DOMAIN.test(text)) continue;
+    const end = domainEnd(text, at + 1);
+    if (end === -1) continue;
     out += `${text.slice(done, start)}[email]`;
-    done = EMAIL_DOMAIN.lastIndex;
+    done = end;
   }
   return out + text.slice(done);
 }

@@ -54,6 +54,7 @@ describe("redactEmails", () => {
     const start = performance.now();
     redactEmails("!".repeat(200_000));
     redactEmails("a@".repeat(100_000));
+    redactEmails(`a@${"-".repeat(200_000)}`);
     redactUrl(`a://${".".repeat(200_000)}\n`);
     expect(performance.now() - start).toBeLessThan(1_000);
   });
