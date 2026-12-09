@@ -21,20 +21,20 @@
     "@billsplit/ocr": "workspace:*",
     "@billsplit/queue": "workspace:*",
     "@billsplit/storage": "workspace:*",
-    "bullmq": "6.7.3",
+    "bullmq": "6.7.10",
     "drizzle-orm": "0.45.4",
     "pino": "10.4.0",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@billsplit/config": "workspace:*",
-    "@testcontainers/postgresql": "12.2.1",
-    "@types/node": "26.6.6",
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/node": "26.6.11",
     "pino-pretty": "13.2.0",
-    "testcontainers": "12.2.1",
+    "testcontainers": "12.2.2",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   }
 }

@@ -19,12 +19,12 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "bullmq": "6.7.3",
-    "ioredis": "6.1.0"
+    "bullmq": "6.7.10",
+    "ioredis": "6.1.1"
   },
   "devDependencies": {
     "@billsplit/config": "workspace:*",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "typescript": "5.9.3"
   }
 }
