@@ -103,10 +103,10 @@ variable "monthly_budget_usd" {
   default     = 25
 }
 
-variable "github_repository" {
-  description = "GitHub repository (owner/name) allowed to assume the deploy role."
+variable "github_oidc_repository" {
+  description = "Repository allowed to assume the deploy role, as it appears in GitHub's OIDC subject: owner and name with their permanent ids. Get it from `gh api repos/<owner>/<name>/actions/oidc/customization/sub` (sub_claim_prefix, without \"repo:\")."
   type        = string
-  default     = "BhavyaPatel19/billsplit"
+  default     = "BhavyaPatel19@115069247/billsplit@1452364235"
 }
 
 variable "github_deploy_branch" {
