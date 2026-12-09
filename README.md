@@ -4,7 +4,9 @@
 
 Split bills with friends and roommates: photograph a receipt, let the app read the items, tap who had what (down to "one bite" of the fries), and settle up.
 
-> Status: every planned feature is built and tested. Hosting on AWS (and the live link) comes next.
+**Live: [3.13.207.26.sslip.io](https://3.13.207.26.sslip.io)** (one small ARM server on AWS, deployed from `main` by GitHub Actions)
+
+![Scanning a dinner receipt, tapping who had what, and seeing who owes whom](docs/images/demo.gif)
 
 ## Why another bill splitter
 
@@ -142,7 +144,7 @@ pnpm docker:app   # http://localhost:3000, mail at http://localhost:8025
 
 All seven sprints are done: scaffold and CI; accounts, groups and invites; the split engine and settle-up; receipts and OCR; guest claims and notifications; household mode; search, insights, multi-currency, security and observability.
 
-Next: go live on AWS, then add a demo GIF here.
+The app is live on AWS, with nightly database backups and a weekly restore check.
 
 ## License
 
