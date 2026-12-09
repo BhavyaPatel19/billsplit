@@ -63,6 +63,7 @@ export async function exportAccount(db: Db, userId: string) {
       name: schema.users.name,
       email: schema.users.email,
       emailVerified: schema.users.emailVerified,
+      twoFactorEnabled: schema.users.twoFactorEnabled,
       createdAt: schema.users.createdAt,
     })
     .from(schema.users)
@@ -74,6 +75,11 @@ export async function exportAccount(db: Db, userId: string) {
     })
     .from(schema.notificationPrefs)
     .where(eq(schema.notificationPrefs.userId, userId));
+  // Names and dates only: public keys and TOTP secrets never leave the server.
+  const passkeys = await db
+    .select({ name: schema.passkeys.name, createdAt: schema.passkeys.createdAt })
+    .from(schema.passkeys)
+    .where(eq(schema.passkeys.userId, userId));
   const memberships = await db
     .select({ participant: schema.participants, group: schema.groups })
     .from(schema.participants)
@@ -129,6 +135,10 @@ export async function exportAccount(db: Db, userId: string) {
     exportedAt: new Date().toISOString(),
     user: user ? { ...user, createdAt: user.createdAt.toISOString() } : null,
     notificationPrefs: prefs ?? { activityEmails: true, reminderEmails: true },
+    passkeys: passkeys.map((p) => ({
+      name: p.name,
+      createdAt: p.createdAt?.toISOString() ?? null,
+    })),
     groups,
   };
 }

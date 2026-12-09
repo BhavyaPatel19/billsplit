@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.19",
     "@billsplit/contracts": "workspace:*",
     "@billsplit/split-engine": "workspace:*",
     "@hookform/resolvers": "7.0.5",
@@ -23,6 +24,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "7.91.0",
     "tailwind-merge": "3.7.0",
+    "uqr": "0.1.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
