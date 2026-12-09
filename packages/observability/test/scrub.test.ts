@@ -43,6 +43,20 @@ describe("redactEmails", () => {
     );
     expect(redactEmails("no address here @ all")).toBe("no address here @ all");
   });
+
+  it("handles neighbouring and malformed addresses", () => {
+    expect(redactEmails("a@b.co,c@d.io;<e@f.org>")).toBe("[email],[email];<[email]>");
+    expect(redactEmails("a@b@c.com")).toBe("a@[email]");
+    expect(redactEmails("root@localhost @x.com")).toBe("root@localhost @x.com");
+  });
+
+  it("stays fast on long hostile input", () => {
+    const start = performance.now();
+    redactEmails("!".repeat(200_000));
+    redactEmails("a@".repeat(100_000));
+    redactUrl(`a://${".".repeat(200_000)}\n`);
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
 });
 
 describe("scrubEvent", () => {

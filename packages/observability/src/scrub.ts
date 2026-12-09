@@ -17,7 +17,8 @@ const TOKEN_PARENTS = new Set([
   "reset-password",
 ]);
 
-const EMAIL = /[\w.!#$%&'*+/=?^`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g;
+const EMAIL_LOCAL_CHAR = /[\w.!#$%&'*+/=?^`{|}~-]/;
+const EMAIL_DOMAIN = /[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/y;
 
 /** Request headers worth keeping on an error report; everything else is dropped. */
 const SAFE_HEADERS = new Set([
@@ -46,12 +47,29 @@ export function redactPath(pathname: string): string {
 export function redactUrl(url: string): string {
   const cut = url.search(/[?#]/);
   const base = cut === -1 ? url : url.slice(0, cut);
-  const match = /^([a-z][a-z0-9+.-]*:\/\/[^/]*)(.*)$/i.exec(base);
-  return match ? `${match[1]}${redactPath(match[2] ?? "")}` : redactPath(base);
+  const scheme = /^[a-z][a-z0-9+.-]*:\/\//i.exec(base);
+  if (!scheme) return redactPath(base);
+  const pathStart = base.indexOf("/", scheme[0].length);
+  return pathStart === -1 ? base : base.slice(0, pathStart) + redactPath(base.slice(pathStart));
 }
 
+/**
+ * Replaces email addresses. Works outwards from each "@" instead of using one regex, which would
+ * take quadratic time on long runs of local-part characters (error text can be attacker-supplied).
+ */
 export function redactEmails(text: string): string {
-  return text.replace(EMAIL, "[email]");
+  let out = "";
+  let done = 0;
+  for (let at = text.indexOf("@"); at !== -1; at = text.indexOf("@", at + 1)) {
+    let start = at;
+    while (start > done && EMAIL_LOCAL_CHAR.test(text.charAt(start - 1))) start--;
+    if (start === at) continue;
+    EMAIL_DOMAIN.lastIndex = at + 1;
+    if (!EMAIL_DOMAIN.test(text)) continue;
+    out += `${text.slice(done, start)}[email]`;
+    done = EMAIL_DOMAIN.lastIndex;
+  }
+  return out + text.slice(done);
 }
 
 // Structural subset of Sentry's Event and Breadcrumb types, so this module needs no Sentry import.
