@@ -132,6 +132,9 @@ jobs:
 
           cat > script.sh <<EOF
           set -euo pipefail
+          # Run Command can inject the account's default host-management role through this variable;
+          # without it the AWS CLI uses the instance profile, which can pull from ECR.
+          unset AWS_SHARED_CREDENTIALS_FILE
           install -d -m 755 /opt/billsplit
           echo '${COMPOSE_B64}' | base64 -d > /opt/billsplit/compose.prod.yml
           echo '${CADDY_B64}'   | base64 -d > /opt/billsplit/Caddyfile
