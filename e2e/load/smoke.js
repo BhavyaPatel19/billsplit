@@ -9,6 +9,7 @@
 // Each iteration: health check, password sign-in, the group list and one group's balances.
 // Needs the stack's rate limits off (RATE_LIMITS_ENABLED=false): every VU signs in from one IP.
 import { check, fail, sleep } from "k6";
+import { randomBytes } from "k6/crypto";
 import http from "k6/http";
 
 const BASE_URL = (__ENV.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
@@ -32,9 +33,16 @@ export const options = {
 
 const json = { headers: { "content-type": "application/json", origin: ORIGIN } };
 
+/** Random hex string from a cryptographic source, for the throwaway user's email and password. */
+function randomHex(bytes) {
+  return Array.from(new Uint8Array(randomBytes(bytes)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
 /** One verified user who owns one group, shared by every VU. */
 export function setup() {
-  const id = `${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+  const id = randomHex(12);
   const user = {
     name: "Load",
     email: `load.${id}@e2e.example.com`,
