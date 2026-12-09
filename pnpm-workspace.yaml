@@ -23,3 +23,9 @@ minimumReleaseAgeExclude:
   - "@typescript-eslint/types@8.72.2"
   - "@typescript-eslint/typescript-estree@8.72.2"
   - "@typescript-eslint/visitor-keys@8.72.2"
+
+# One ioredis for the whole workspace. bullmq takes it as a peer, so without this the apps that
+# don't declare it can resolve a newer copy than packages/queue, and the two Queue types no longer
+# match (TS2375 in apps/api/src/jobs.ts). Keep in step with packages/queue/package.json.
+overrides:
+  ioredis: 6.1.0
