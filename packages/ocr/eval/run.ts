@@ -4,11 +4,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import {
-  ClaudeOcrProvider,
   FixtureOcrProvider,
   GoldenReceiptCaseSchema,
   aggregateEvalResults,
+  createOcrProvider,
   scoreReceiptExtraction,
+  type ClaudeOcrOptions,
   type GoldenReceiptCase,
   type OcrProvider,
   type ReceiptEvalCaseResult,
@@ -21,6 +22,10 @@ const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".svg"] as const;
 interface CliOptions {
   goldenDir: string;
   provider?: "claude" | "fixture";
+  model?: string;
+  effort?: ClaudeOcrOptions["effort"];
+  /** Make each image look like a poor phone photo: tilted, small, blurred, dim and noisy. */
+  degrade: boolean;
   requireLive: boolean;
   concurrency: number;
   limit?: number;
@@ -34,6 +39,7 @@ interface CliOptions {
 function parseArgs(argv: string[]): CliOptions {
   const opts: CliOptions = {
     goldenDir: DEFAULT_GOLDEN_DIR,
+    degrade: false,
     requireLive: false,
     concurrency: 3,
     minItemPrecision: 0,
@@ -55,6 +61,16 @@ function parseArgs(argv: string[]): CliOptions {
       const val = next();
       if (val !== "claude" && val !== "fixture") throw new Error(`Invalid provider: ${val}`);
       opts.provider = val;
+    } else if (arg === "--model") {
+      opts.model = next();
+    } else if (arg === "--effort") {
+      const val = next();
+      if (val !== "low" && val !== "medium" && val !== "high") {
+        throw new Error(`Invalid effort: ${val}`);
+      }
+      opts.effort = val;
+    } else if (arg === "--degrade") {
+      opts.degrade = true;
     } else if (arg === "--golden-dir") {
       opts.goldenDir = path.resolve(next());
     } else if (arg === "--require-live") {
@@ -111,13 +127,36 @@ async function loadGoldenCases(
  * Normalizes any golden image (`.svg`, `.jpg`, `.png`, `.webp`) through the same JPEG encoding
  * settings used by the worker so evaluations match production inputs.
  */
-async function loadNormalizedJpeg(imagePath: string): Promise<Buffer> {
-  const raw = await readFile(imagePath);
+async function loadNormalizedJpeg(imagePath: string, degrade: boolean): Promise<Buffer> {
+  const file = await readFile(imagePath);
+  const raw = degrade ? await degradeImage(file) : file;
   return sharp(raw, { failOn: "error" })
     .rotate()
     .resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true })
     .jpeg({ quality: 85, mozjpeg: true })
     .toBuffer();
+}
+
+/** Approximates a bad phone photo: tilted, small, blurred, low contrast, noisy. Deterministic. */
+async function degradeImage(file: Buffer): Promise<Buffer> {
+  const { data, info } = await sharp(file)
+    .flatten({ background: "#ffffff" })
+    .rotate(4, { background: "#5b4a3a" })
+    .resize({ width: 700, withoutEnlargement: true })
+    .blur(0.9)
+    .linear(0.5, 50)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  let seed = 1;
+  for (let i = 0; i < data.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const noise = (seed / 2 ** 32 - 0.5) * 50;
+    data[i] = Math.max(0, Math.min(255, data[i]! + noise));
+  }
+  const { width, height, channels } = info;
+  return sharp(data, { raw: { width, height, channels } }).jpeg({ quality: 45 }).toBuffer();
 }
 
 async function mapConcurrent<T, R>(
@@ -163,7 +202,14 @@ async function main() {
 
   const provider: OcrProvider =
     providerKind === "claude" && apiKey
-      ? new ClaudeOcrProvider({ apiKey })
+      ? createOcrProvider({
+          provider: "claude",
+          apiKey,
+          claude: {
+            ...(opts.model ? { model: opts.model } : {}),
+            ...(opts.effort ? { effort: opts.effort } : {}),
+          },
+        })
       : new FixtureOcrProvider({
           model: "fixture-golden",
           extraction: (input) => {
@@ -186,7 +232,7 @@ async function main() {
   const results = await mapConcurrent(cases, concurrency, async ({ spec, imagePath }) => {
     const start = performance.now();
     try {
-      const jpeg = await loadNormalizedJpeg(imagePath);
+      const jpeg = await loadNormalizedJpeg(imagePath, opts.degrade);
       imageIdMap.set(jpeg, spec.id);
       const res = await provider.extract({ image: jpeg, mediaType: "image/jpeg" });
       const latencyMs = Math.round(performance.now() - start);
@@ -248,6 +294,11 @@ async function main() {
     console.log(`Tax Match:      ${pct(summary.taxMatchRate)}`);
     console.log(`Tip Match:      ${pct(summary.tipMatchRate)}`);
     console.log(`Reconciliation: ${pct(summary.reconciliationRate)}`);
+    const served = new Map<string, number>();
+    for (const r of results) served.set(r.model, (served.get(r.model) ?? 0) + 1);
+    console.log(
+      `Models:         ${[...served].map(([model, count]) => `${model} ${count}`).join(", ")}`,
+    );
     console.log(`Total Cost:     $${(summary.totalCostMicroUsd / 1_000_000).toFixed(4)}`);
     console.log(`Avg Latency:    ${summary.avgLatencyMs} ms`);
 

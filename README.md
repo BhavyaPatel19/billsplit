@@ -19,7 +19,7 @@ Existing apps make you type every line and spread tax and tip evenly. BillSplit:
 
 | Area                     | What it does                                                                                                                                                                                  |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Receipts                 | Photo upload straight to S3 (presigned), Claude vision OCR in a background worker, review editor, demo mode and a daily scan cap                                                              |
+| Receipts                 | Photo upload straight to S3 (presigned), Claude vision OCR in a background worker (a small model first, a larger one only for doubtful reads), review editor, demo mode and a daily scan cap  |
 | Splitting                | Equal, exact, percentage, shares and "a bite of" splits; tax, tip, fees and discounts follow what each person had; integer cents with largest-remainder rounding                              |
 | Friends without accounts | Claim links (no sign-up), live claims over SSE, placeholders that merge into real accounts with an audit log                                                                                  |
 | Settling up              | Balances, fewest-transfers settle-up plan, payments, activity feed, emails and weekly reminders with one-click unsubscribe                                                                    |
@@ -65,7 +65,7 @@ One ARM EC2 host runs the whole stack with Docker Compose. Why that and not a ma
 | split-engine                   |     155 | Splits, allocation, proration, FX conversion; fast-check property tests (exact sums, one-cent bounds)           |
 | api                            |     233 | Every route against real Postgres (Testcontainers): authorization, idempotency, concurrency, merges, two-factor |
 | web                            |      70 | Form drafts, CSP, money and rate formatting                                                                     |
-| worker, ocr, observability, db |      48 | Receipt pipeline, OCR parsing, PII scrubbing, migrations                                                        |
+| worker, ocr, observability, db |      55 | Receipt pipeline, OCR parsing, PII scrubbing, migrations                                                        |
 | e2e (Playwright)               | 2 specs | Sign-up to settle-up with a guest claim; two-factor and passkey sign-in                                         |
 | load (k6)                      |   smoke | 5 users for 1 minute: p95 82 ms locally, 0% errors                                                              |
 
@@ -109,6 +109,8 @@ Consoles: S3 at http://localhost:9001, mail at http://localhost:8025.
 Database tests start Postgres with Testcontainers. On Colima, point it at the socket first:
 `export DOCKER_HOST=unix://$HOME/.colima/default/docker.sock TESTCONTAINERS_RYUK_DISABLED=true`.
 
+Receipt OCR accuracy is measured with `pnpm eval:ocr` (needs `ANTHROPIC_API_KEY`) on 30 rendered receipts: 100% of items, taxes, tips and totals correct, at about $0.0004 per receipt. Made to look like bad phone photos (`--degrade`, 15 receipts), they also score 100%, at about $0.006 each because more of them get a second read. These are generated images, so real photos may score lower. Details are in [ADR 0003](docs/adr/0003-claude-vision-ocr.md).
+
 End-to-end and load tests run against a stack that is already up (CI boots the production images with `docker/compose.e2e.yml`: rate limits off, fixture OCR). They are not part of `pnpm check`.
 
 ```bash
@@ -140,7 +142,7 @@ pnpm docker:app   # http://localhost:3000, mail at http://localhost:8025
 
 All seven sprints are done: scaffold and CI; accounts, groups and invites; the split engine and settle-up; receipts and OCR; guest claims and notifications; household mode; search, insights, multi-currency, security and observability.
 
-Next: go live on AWS, then add the OCR accuracy numbers, cost per receipt and a demo GIF here.
+Next: go live on AWS, then add a demo GIF here.
 
 ## License
 
