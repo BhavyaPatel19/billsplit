@@ -6,6 +6,14 @@ const EnvSchema = z
     PORT: z.coerce.number().int().positive().default(4000),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
     APP_VERSION: z.string().default("dev"),
+    /** Sentry error tracking. Unset or empty: off, and the SDK is never loaded. */
+    SENTRY_DSN: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .pipe(z.url().optional()),
+    /** Environment name on Sentry events; defaults to NODE_ENV. */
+    SENTRY_ENVIRONMENT: z.string().optional(),
 
     /** Public origin of the web app; used for links in emails and as the auth base URL origin. */
     APP_URL: z.url().default("http://localhost:3000"),

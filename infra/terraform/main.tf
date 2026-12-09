@@ -33,4 +33,7 @@ locals {
   app_url    = "https://${local.app_host}"
 
   ssm_prefix = "/${local.name}/${var.environment}"
+
+  # Custom metrics pushed by the host's ops timers (infra/ops): AppHealthy, BackupSucceeded.
+  metrics_namespace = "BillSplit"
 }

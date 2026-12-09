@@ -24,10 +24,16 @@ data "aws_iam_policy_document" "github_assume" {
       values   = ["sts.amazonaws.com"]
     }
 
+    # A job that names a GitHub environment gets an `environment:` subject instead of the branch
+    # ref: the deploy job uses `production` (restrict that environment to main in the repo
+    # settings); the build and restore-check jobs run on main without an environment.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/${var.github_deploy_branch}"]
+      values = [
+        "repo:${var.github_repository}:ref:refs/heads/${var.github_deploy_branch}",
+        "repo:${var.github_repository}:environment:production",
+      ]
     }
   }
 }

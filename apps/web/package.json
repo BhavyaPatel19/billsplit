@@ -14,8 +14,10 @@
   "dependencies": {
     "@better-auth/passkey": "1.7.19",
     "@billsplit/contracts": "workspace:*",
+    "@billsplit/observability": "workspace:*",
     "@billsplit/split-engine": "workspace:*",
     "@hookform/resolvers": "7.0.5",
+    "@sentry/nextjs": "11.20.0",
     "better-auth": "1.7.19",
     "clsx": "2.1.1",
     "lucide-react": "1.71.0",

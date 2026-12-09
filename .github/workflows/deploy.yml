@@ -97,6 +97,8 @@ jobs:
       - name: Render .env from SSM Parameter Store
         run: |
           set -euo pipefail
+          # Optional integrations stay off while their parameter still holds the placeholder.
+          OPTIONAL=" GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET SENTRY_DSN "
           {
             echo "IMAGE_TAG=${IMAGE_TAG}"
             echo "ECR_REGISTRY=${ECR_REGISTRY}"
@@ -104,7 +106,12 @@ jobs:
             aws ssm get-parameters-by-path --path /billsplit/prod --with-decryption \
               --query 'Parameters[].[Name,Value]' --output text |
               while IFS=$'\t' read -r name value; do
-                echo "${name##*/}=${value}"
+                key="${name##*/}"
+                if [ "$value" = "CHANGE_ME" ] && [[ "$OPTIONAL" == *" $key "* ]]; then
+                  echo "::notice::$key is not set; that integration stays off" >&2
+                  continue
+                fi
+                echo "${key}=${value}"
               done
           } > deploy.env
           if grep -q '=CHANGE_ME$' deploy.env; then
@@ -120,6 +127,7 @@ jobs:
           COMPOSE_B64=$(base64 -w0 docker/compose.prod.yml)
           CADDY_B64=$(base64 -w0 docker/Caddyfile)
           ENV_B64=$(base64 -w0 deploy.env)
+          OPS_B64=$(tar -czf - -C infra ops | base64 -w0)
           rm -f deploy.env
 
           cat > script.sh <<EOF
@@ -128,6 +136,9 @@ jobs:
           echo '${COMPOSE_B64}' | base64 -d > /opt/billsplit/compose.prod.yml
           echo '${CADDY_B64}'   | base64 -d > /opt/billsplit/Caddyfile
           umask 077 && echo '${ENV_B64}' | base64 -d > /opt/billsplit/.env
+          # Ops timers: health probe and nightly backup (infra/ops).
+          rm -rf /opt/billsplit/ops && echo '${OPS_B64}' | base64 -d | tar -xzf - -C /opt/billsplit
+          bash /opt/billsplit/ops/install.sh
           cd /opt/billsplit
           aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
           docker compose -f compose.prod.yml --env-file .env pull --quiet

@@ -20,6 +20,7 @@
     "@better-auth/passkey": "1.7.19",
     "@billsplit/contracts": "workspace:*",
     "@billsplit/db": "workspace:*",
+    "@billsplit/observability": "workspace:*",
     "@billsplit/queue": "workspace:*",
     "@billsplit/split-engine": "workspace:*",
     "@billsplit/storage": "workspace:*",

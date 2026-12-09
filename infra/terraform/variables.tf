@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "Region for every resource. Keep it identical to the bootstrap module."
   type        = string
-  default     = "us-west-2"
+  default     = "us-east-2"
 }
 
 variable "environment" {
@@ -83,6 +83,18 @@ variable "cpu_alarm_threshold" {
   description = "Host CPU percentage that triggers the CPU alarm after 15 minutes."
   type        = number
   default     = 80
+}
+
+variable "memory_alarm_threshold" {
+  description = "Host memory used (%) that triggers the memory alarm after 15 minutes."
+  type        = number
+  default     = 90
+}
+
+variable "disk_alarm_threshold" {
+  description = "Root volume used (%) that triggers the disk alarm."
+  type        = number
+  default     = 85
 }
 
 variable "monthly_budget_usd" {

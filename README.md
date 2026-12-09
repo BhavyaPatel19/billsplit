@@ -4,7 +4,7 @@
 
 Split bills with friends and roommates: photograph a receipt, let the app read the items, tap who had what (down to "one bite" of the fries), and settle up.
 
-> Status: Sprint 0 — scaffold. The live URL, receipt OCR, and splitting features land step by step; see the roadmap below.
+> Status: every planned feature is built and tested. Hosting on AWS (and the live link) comes next.
 
 ## Why another bill splitter
 
@@ -15,9 +15,61 @@ Existing apps make you type every line and spread tax and tip evenly. BillSplit:
 - lets friends without an account claim their items from a link, and merges those placeholder people into real accounts when they join;
 - keeps every receipt searchable, simplifies debts to the fewest transfers, and adds roommate features (recurring rent and utilities, room-weighted rent, away-day proration, move-out report).
 
-## Stack
+## Features
 
-TypeScript monorepo (pnpm + Turborepo): Next.js 16 web app, Hono API with Drizzle ORM on Postgres, BullMQ worker, Better Auth, Claude vision for receipt extraction. Deployed with Docker Compose on AWS (Terraform, GitHub Actions, OIDC).
+| Area                     | What it does                                                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Receipts                 | Photo upload straight to S3 (presigned), Claude vision OCR in a background worker, review editor, demo mode and a daily scan cap                                                              |
+| Splitting                | Equal, exact, percentage, shares and "a bite of" splits; tax, tip, fees and discounts follow what each person had; integer cents with largest-remainder rounding                              |
+| Friends without accounts | Claim links (no sign-up), live claims over SSE, placeholders that merge into real accounts with an audit log                                                                                  |
+| Settling up              | Balances, fewest-transfers settle-up plan, payments, activity feed, emails and weekly reminders with one-click unsubscribe                                                                    |
+| Household                | Recurring bills with pause, skip and catch-up; rent by room weight and days living there; utilities by days at home; shared pantry; move-out report (page, CSV, PDF)                          |
+| Search and insights      | Full-text search over expenses and receipt items; monthly totals per person and category                                                                                                      |
+| Multi-currency           | Bills in any currency, converted once with the day's ECB rate stored on the expense, so balances never drift                                                                                  |
+| Security                 | Argon2id passwords, email verification, TOTP two-factor with backup codes, passkeys, breached-password check, per-IP rate limits, nonce-based CSP, device list, data export, account deletion |
+| Operations               | Optional Sentry with PII scrubbing, request ids, CloudWatch alarms, nightly backups with a weekly automated restore check, a runbook                                                          |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|HTTPS| C[Caddy]
+  C --> W[Next.js web]
+  C -->|/api| A[Hono API]
+  W -->|server-side fetch| A
+  B -->|presigned PUT| S3[(S3 receipts)]
+  A --> P[(Postgres)]
+  A -->|enqueue| V[(Valkey)]
+  V --> K[BullMQ worker]
+  K -->|image| S3
+  K -->|vision| CL[Claude API]
+  K --> P
+  A -->|email| SES[SES]
+  A -->|rates| FX[ECB rates]
+```
+
+One ARM EC2 host runs the whole stack with Docker Compose. Why that and not a managed service per piece: [ADR 0002](docs/adr/0002-single-ec2-compose.md).
+
+## Design decisions
+
+- [ADR 0001](docs/adr/0001-money-as-integer-cents.md): money is integer cents, never floats
+- [ADR 0002](docs/adr/0002-single-ec2-compose.md): one EC2 host with Docker Compose
+- [ADR 0003](docs/adr/0003-claude-vision-ocr.md): Claude vision for receipts, behind an `OcrProvider` interface
+- [ADR 0004](docs/adr/0004-multi-currency-fx-snapshots.md): an FX snapshot per expense
+- [Runbook](docs/runbook.md): deploy, rollback, alarms, restore, secrets
+
+## Testing
+
+| Suite                          |   Tests | What it covers                                                                                                  |
+| ------------------------------ | ------: | --------------------------------------------------------------------------------------------------------------- |
+| split-engine                   |     155 | Splits, allocation, proration, FX conversion; fast-check property tests (exact sums, one-cent bounds)           |
+| api                            |     233 | Every route against real Postgres (Testcontainers): authorization, idempotency, concurrency, merges, two-factor |
+| web                            |      70 | Form drafts, CSP, money and rate formatting                                                                     |
+| worker, ocr, observability, db |      48 | Receipt pipeline, OCR parsing, PII scrubbing, migrations                                                        |
+| e2e (Playwright)               | 2 specs | Sign-up to settle-up with a guest claim; two-factor and passkey sign-in                                         |
+| load (k6)                      |   smoke | 5 users for 1 minute: p95 82 ms locally, 0% errors                                                              |
+
+`pnpm check` runs lint, typecheck and the unit and integration suites; CI also boots the production images and runs the e2e and load tests against them.
 
 ## Repository layout
 
@@ -29,7 +81,13 @@ infra/terraform  AWS infrastructure (bootstrap + main module)
 packages/split-engine  Exact-cents money math: splits, allocation, ledger, debt simplification
 packages/contracts   Zod schemas shared by web, api and worker
 packages/db      Drizzle schema, SQL migrations, migrator
+packages/ocr     OCR providers (Claude vision, fixtures for tests and demo mode)
+packages/queue   BullMQ queue definitions shared by api and worker
+packages/storage S3 receipt storage
+packages/observability  Sentry setup and PII scrubbing
 packages/config  Shared tsconfig presets
+apps/worker      Receipt OCR worker
+docs/            ADRs and the production runbook
 e2e/             Playwright end-to-end tests and the k6 smoke load test
 ```
 
@@ -80,13 +138,9 @@ pnpm docker:app   # http://localhost:3000, mail at http://localhost:8025
 
 ## Roadmap
 
-1. **Sprint 0** scaffold, Docker, CI, Terraform, live URL
-2. **Sprint 1** accounts, groups, invites, placeholder people
-3. **Sprint 2** split engine, expenses, balances, settle up
-4. **Sprint 3** receipt upload, OCR, tap-to-claim
-5. **Sprint 4** claim links for guests, merge, notifications
-6. **Sprint 5** household mode for roommates
-7. **Sprint 6** search, insights, multi-currency, security hardening
+All seven sprints are done: scaffold and CI; accounts, groups and invites; the split engine and settle-up; receipts and OCR; guest claims and notifications; household mode; search, insights, multi-currency, security and observability.
+
+Next: go live on AWS, then add the OCR accuracy numbers, cost per receipt and a demo GIF here.
 
 ## License
 

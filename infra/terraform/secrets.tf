@@ -14,6 +14,9 @@ locals {
     "ANTHROPIC_API_KEY",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
+    # Optional Sentry error tracking for api, worker and web. Left as CHANGE_ME it stays off: the
+    # deploy workflow drops optional parameters that still hold the placeholder.
+    "SENTRY_DSN",
   ])
 }
 

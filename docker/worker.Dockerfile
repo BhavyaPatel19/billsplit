@@ -14,6 +14,7 @@ COPY packages/config/package.json packages/config/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/db/package.json packages/db/
 COPY packages/ocr/package.json packages/ocr/
+COPY packages/observability/package.json packages/observability/
 COPY packages/queue/package.json packages/queue/
 COPY packages/storage/package.json packages/storage/
 COPY apps/worker/package.json apps/worker/
@@ -23,6 +24,7 @@ COPY packages/config packages/config
 COPY packages/contracts packages/contracts
 COPY packages/db packages/db
 COPY packages/ocr packages/ocr
+COPY packages/observability packages/observability
 COPY packages/queue packages/queue
 COPY packages/storage packages/storage
 COPY apps/worker apps/worker

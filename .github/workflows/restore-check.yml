@@ -1,0 +1,68 @@
+name: Backup restore check
+
+# Weekly proof that backups restore: on the host, the newest nightly dump in S3 is loaded into a
+# throwaway Postgres container with no network, and sanity queries run against it
+# (infra/ops/restore-check.sh). The production database is never touched. A failed run emails
+# whoever GitHub notifies about failed workflows; the backup-missing CloudWatch alarm covers
+# nightly backups that stop altogether.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: restore-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for assuming the AWS deploy role
+
+jobs:
+  restore-check:
+    name: Restore the newest backup into a scratch database
+    # Skips cleanly until AWS is set up (repository variable AWS_DEPLOY_ROLE_ARN, see infra/README.md).
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Run the restore check on the host via SSM
+        run: |
+          set -euo pipefail
+          CMD_ID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "billsplit restore check" \
+            --timeout-seconds 900 \
+            --parameters '{"commands":["bash /opt/billsplit/ops/restore-check.sh --latest-s3 --max-age-hours 36"]}' \
+            --query 'Command.CommandId' --output text)
+          echo "SSM command: $CMD_ID"
+
+          STATUS=Pending
+          for _ in $(seq 1 90); do
+            STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$STATUS" in
+              Success|Failed|Cancelled|TimedOut) break ;;
+              *) sleep 10 ;;
+            esac
+          done
+
+          OUT=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text)
+          echo "$OUT"
+          {
+            echo "## Backup restore check: $STATUS"
+            echo '```'
+            echo "$OUT"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$STATUS" = "Success" ]

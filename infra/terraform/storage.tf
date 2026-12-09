@@ -99,10 +99,14 @@ resource "aws_s3_bucket_ownership_controls" "backups" {
 resource "aws_s3_bucket_lifecycle_configuration" "backups" {
   bucket = aws_s3_bucket.backups.id
 
+  # Only the nightly dumps expire. Anything copied under keep/ (for example the last dump before
+  # a `terraform destroy`, see docs/runbook.md) stays until deleted by hand.
   rule {
     id     = "expire-old-dumps"
     status = "Enabled"
-    filter {}
+    filter {
+      prefix = "postgres/"
+    }
 
     expiration {
       days = var.backup_retention_days

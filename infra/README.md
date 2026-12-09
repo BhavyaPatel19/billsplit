@@ -2,7 +2,7 @@
 
 Everything BillSplit needs on AWS, as Terraform. One ARM EC2 host runs the Docker Compose stack behind Caddy (automatic HTTPS); S3 holds receipt photos and database backups; ECR holds images; SSM Parameter Store holds secrets; GitHub Actions deploys through an OIDC role, so no AWS keys ever live in GitHub. Design rationale: [ADR 0002](../docs/adr/0002-single-ec2-compose.md).
 
-## Monthly cost (us-west-2, on demand)
+## Monthly cost (us-east-2, on demand)
 
 | Item                               |     USD |
 | ---------------------------------- | ------: |
@@ -11,6 +11,8 @@ Everything BillSplit needs on AWS, as Terraform. One ARM EC2 host runs the Docke
 | Elastic IP (attached, in use)      |   ~3.60 |
 | S3, ECR, CloudWatch Logs, SSM, SNS |     < 2 |
 | **Total**                          | **~20** |
+
+CloudWatch alarms and custom metrics stay inside the free tier (10 of each): six alarms (status check, CPU, memory, disk, app health, backup) and four custom metrics (memory and disk from the CloudWatch agent, `AppHealthy` and `BackupSucceeded` from the host's ops timers in [infra/ops](ops)). What each alarm means and what to do: [docs/runbook.md](../docs/runbook.md).
 
 Plus Claude usage for receipt OCR (about $0.02 per receipt) and a domain if you buy one (~$10/year). The budget alarm defaults to $25.
 
@@ -66,14 +68,17 @@ Terraform creates each parameter with the value `CHANGE_ME` and never touches it
 
 ```bash
 P=/billsplit/prod
-aws ssm put-parameter --name $P/POSTGRES_PASSWORD   --type SecureString --overwrite --value "$(openssl rand -base64 24)"
+# hex, not base64: the password goes into DATABASE_URL, where "/" and "+" would break it
+aws ssm put-parameter --name $P/POSTGRES_PASSWORD   --type SecureString --overwrite --value "$(openssl rand -hex 24)"
 aws ssm put-parameter --name $P/BETTER_AUTH_SECRET  --type SecureString --overwrite --value "$(openssl rand -base64 32)"
 aws ssm put-parameter --name $P/ANTHROPIC_API_KEY   --type SecureString --overwrite --value "sk-ant-..."
 aws ssm put-parameter --name $P/GOOGLE_CLIENT_ID    --type SecureString --overwrite --value "..."
 aws ssm put-parameter --name $P/GOOGLE_CLIENT_SECRET --type SecureString --overwrite --value "..."
+# Optional: Sentry error tracking (api, worker, web server and browser). One project is enough.
+aws ssm put-parameter --name $P/SENTRY_DSN          --type SecureString --overwrite --value "https://<key>@o<n>.ingest.us.sentry.io/<project>"
 ```
 
-The deploy workflow renders every parameter under the prefix into the host's `.env`.
+The deploy workflow renders every parameter under the prefix into the host's `.env`. Optional parameters (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SENTRY_DSN`) that still hold `CHANGE_ME` are left out, so those integrations stay off.
 
 ## 4. Email
 
@@ -94,7 +99,11 @@ sudo docker compose -f /opt/billsplit/compose.prod.yml ps
 
 Re-run the deploy workflow with the previous commit SHA as the `image_tag` input (`workflow_dispatch`).
 
+Day-to-day operations (logs, alarms, secret rotation, backups and restores) are in the [runbook](../docs/runbook.md).
+
 ## Destroy
+
+To pause the stack and keep the data (backups, receipt photos, secrets) for later, follow [Destroy and recreate](../docs/runbook.md#destroy-and-recreate-to-save-cost) in the runbook. To remove everything for good:
 
 ```bash
 cd infra/terraform && terraform destroy
