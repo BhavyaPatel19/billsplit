@@ -6,9 +6,9 @@ Split bills with friends and roommates: photograph a receipt, let the app read t
 
 **Live: [3.13.207.26.sslip.io](https://3.13.207.26.sslip.io)** (one small ARM server on AWS, deployed from `main` by GitHub Actions)
 
-[![Scanning a dinner receipt, a friend claiming items from a phone, splitting the rest and seeing each share](docs/images/demo.gif)](docs/images/demo.mp4)
+[![Scanning a dinner receipt, a friend claiming items from a phone, splitting the rest and seeing each share](docs/images/demo.gif)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)
 
-**[Watch the full demo (1 minute, 1080p)](docs/images/demo.mp4)**: upload, live receipt reading, a friend claiming from a phone, splitting, settling up, and the roommate features. The people and the receipt are made up; the scan is a real one.
+**[Watch the full demo (1 minute, 1080p)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)**: upload, live receipt reading, a friend claiming from a phone, splitting, settling up, and the roommate features. The people and the receipt are made up; the scan is a real one.
 
 ## Why another bill splitter
 
