@@ -6,7 +6,9 @@ Split bills with friends and roommates: photograph a receipt, let the app read t
 
 **Live: [3.13.207.26.sslip.io](https://3.13.207.26.sslip.io)** (one small ARM server on AWS, deployed from `main` by GitHub Actions)
 
-![Scanning a dinner receipt, tapping who had what, and seeing who owes whom](docs/images/demo.gif)
+[![Scanning a dinner receipt, a friend claiming items from a phone, splitting the rest and seeing each share](docs/images/demo.gif)](docs/images/demo.mp4)
+
+**[Watch the full demo (1 minute, 1080p)](docs/images/demo.mp4)**: upload, live receipt reading, a friend claiming from a phone, splitting, settling up, and the roommate features. The people and the receipt are made up; the scan is a real one.
 
 ## Why another bill splitter
 
@@ -30,6 +32,14 @@ Existing apps make you type every line and spread tax and tip evenly. BillSplit:
 | Multi-currency           | Bills in any currency, converted once with the day's ECB rate stored on the expense, so balances never drift                                                                                  |
 | Security                 | Argon2id passwords, email verification, TOTP two-factor with backup codes, passkeys, breached-password check, per-IP rate limits, nonce-based CSP, device list, data export, account deletion |
 | Operations               | Optional Sentry with PII scrubbing, request ids, CloudWatch alarms, nightly backups with a weekly automated restore check, a runbook                                                          |
+
+## Screenshots
+
+|                                                                                                                                                                          |                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Review screen: the receipt photo next to its line items, each with a confidence level](docs/images/review.png) **Review:** lines are checked against the printed total | ![A phone showing the claim page with three items tapped and a running share](docs/images/claim.png) **Claim:** friends tap what they had, without an account |
+| ![Expense page with each person's share and the split of every item, tax and tip](docs/images/expense.png) **Split:** tax and tip follow what each person had            | ![Group page with balances, suggested payments and a list of expenses](docs/images/household.png) **Group:** balances and the fewest payments to settle       |
+| ![Insights page with totals per person, per category and per month](docs/images/insights.png) **Insights:** monthly totals by person and category                        | ![Move-out report with final balances and CSV and PDF buttons](docs/images/report.png) **Move-out report:** the full history, as a page, CSV or PDF           |
 
 ## Architecture
 
@@ -125,11 +135,11 @@ Both default to the web app on http://localhost:3000 and Mailpit on :8025. Overr
 
 ## Deployment
 
-BillSplit is built to be deployed to AWS with one `terraform apply` and a push to `main`. It is not running on a public URL right now, by choice, but every piece of the path is in the repo and checked in CI:
+BillSplit runs on AWS at [3.13.207.26.sslip.io](https://3.13.207.26.sslip.io). `terraform apply` creates the infrastructure and every push to `main` deploys:
 
 - **Infrastructure as code:** [infra/terraform](infra/terraform) creates one ARM EC2 host, S3 buckets for receipts and backups, ECR, SSM Parameter Store secrets, a GitHub OIDC deploy role scoped to `main`, CloudWatch alarms and a monthly budget. There is no SSH port; access is through SSM Session Manager.
 - **Production stack:** [docker/compose.prod.yml](docker/compose.prod.yml) runs Caddy with automatic HTTPS in front of the web app and API, with migrations as a one-shot service.
-- **Continuous delivery:** [deploy.yml](.github/workflows/deploy.yml) builds arm64 images, pushes them to ECR, rolls the host through SSM Run Command and smoke-tests the deployed version. It stays skipped until the AWS deploy role is configured.
+- **Continuous delivery:** [deploy.yml](.github/workflows/deploy.yml) builds arm64 images, pushes them to ECR, rolls the host through SSM Run Command and smoke-tests the deployed version. In a fork it stays skipped until an AWS deploy role is configured.
 - **Verified on every push:** CI validates the Terraform, the production Compose file and the Caddyfile, then builds the production images, boots the whole stack, runs migrations, signs up a user through the web origin and checks the verification email arrives.
 
 Expected running cost is about $20 a month. Step-by-step setup, secrets and rollback: [infra/README.md](infra/README.md).
