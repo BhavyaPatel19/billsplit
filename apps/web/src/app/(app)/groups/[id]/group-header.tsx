@@ -7,6 +7,7 @@ import {
   Link2,
   NotebookText,
   Search,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -137,6 +138,11 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
               />
             </div>
           </form>
+          <Link href={`/groups/${group.id}/summary#ask`}>
+            <Button variant="secondary">
+              <Sparkles className="size-4 text-cobalt" aria-hidden /> Ask AI
+            </Button>
+          </Link>
           <Link href={`/groups/${group.id}/summary`}>
             <Button variant="ghost">
               <NotebookText className="size-4" aria-hidden /> Summary
