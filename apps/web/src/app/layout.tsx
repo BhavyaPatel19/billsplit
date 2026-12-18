@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
+import { Schibsted_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { SENTRY_META, serverSentryConfig } from "@/lib/sentry";
 import "./globals.css";
+
+// Self-hosted at build time, so the CSP's font-src 'self' still holds.
+const ledger = Schibsted_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-ledger",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "BillSplit",
@@ -18,7 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // public value by design; it only allows sending events to the project.
   const sentry = serverSentryConfig();
   return (
-    <html lang="en">
+    <html lang="en" className={ledger.variable}>
       {sentry ? (
         <head>
           <meta name={SENTRY_META.dsn} content={sentry.dsn} />

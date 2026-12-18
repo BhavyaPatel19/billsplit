@@ -48,7 +48,7 @@ const STATUS_META: Record<
 > = {
   awaiting_upload: {
     label: "Upload incomplete",
-    tone: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+    tone: "bg-line/60 text-slate",
     Icon: Clock,
   },
   uploaded: {
@@ -70,12 +70,12 @@ const STATUS_META: Record<
   },
   ready: {
     label: "Ready",
-    tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+    tone: "bg-credit-soft text-credit",
     Icon: CheckCircle2,
   },
   failed: {
     label: "Failed",
-    tone: "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300",
+    tone: "bg-debit-soft text-debit",
     Icon: AlertCircle,
   },
 };
@@ -237,7 +237,7 @@ export function ReceiptsPanel({
       </div>
 
       {samplesEnabled ? (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate">
           <Sparkles className="size-3.5 text-amber-500" aria-hidden />
           <span>Try a sample:</span>
           {RECEIPT_SAMPLES.map((sample) => (
@@ -258,11 +258,11 @@ export function ReceiptsPanel({
       ) : null}
 
       {uploadsEnabled && scansPerDay > 0 ? (
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-slate">
           Up to {scansPerDay} photo scans per person per day. Samples don&apos;t count.
         </p>
       ) : !uploadsEnabled && samplesEnabled ? (
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-slate">
           Photo uploads are turned off in this demo; the samples run the full pipeline.
         </p>
       ) : null}
@@ -270,14 +270,14 @@ export function ReceiptsPanel({
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       {receipts.length === 0 ? (
-        <Card className="flex flex-col items-center gap-2 py-8 text-center text-sm text-zinc-600 dark:text-zinc-400">
-          <ReceiptIcon className="size-7 text-zinc-400" aria-hidden />
+        <Card className="flex flex-col items-center gap-2 py-8 text-center text-sm text-slate">
+          <ReceiptIcon className="size-7 text-slate" aria-hidden />
           {uploadsEnabled
             ? "No receipts uploaded yet. Snap or upload a JPEG, PNG, or WebP photo (up to 10 MB)."
             : "No receipts yet. Add a sample above to see how scanning works."}
         </Card>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface dark:bg-ink">
           {receipts.map((r) => {
             const meta = STATUS_META[r.status];
             const StatusIcon = meta.Icon;
@@ -290,10 +290,10 @@ export function ReceiptsPanel({
                     <img
                       src={r.thumbnailUrl}
                       alt="Receipt thumbnail"
-                      className="size-12 shrink-0 rounded-md border border-zinc-200 object-cover dark:border-zinc-700"
+                      className="size-12 shrink-0 rounded-md border border-line object-cover"
                     />
                   ) : (
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/60">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-md border border-line bg-paper text-slate">
                       <StatusIcon
                         className={cn("size-5", meta.spin && "animate-spin")}
                         aria-hidden
@@ -319,7 +319,7 @@ export function ReceiptsPanel({
                           Sample
                         </span>
                       ) : null}
-                      <span className="text-xs text-zinc-500">
+                      <span className="text-xs text-slate">
                         {r.createdAt.slice(0, 10)} · {formatBytes(r.sizeBytes)}
                       </span>
                     </div>
@@ -329,13 +329,13 @@ export function ReceiptsPanel({
                         {r.ocr.totalCents !== null
                           ? ` · ${money(r.ocr.totalCents, r.ocr.currency ?? "USD")}`
                           : ""}
-                        <span className="font-normal text-zinc-500">
+                        <span className="font-normal text-slate">
                           {" "}
                           · {r.ocr.items.length} {r.ocr.items.length === 1 ? "item" : "items"}
                         </span>
                       </p>
                     ) : null}
-                    <p className="mt-1 truncate text-xs text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-1 truncate text-xs text-slate">
                       Added by {uploaderName(r.uploadedBy)}
                     </p>
                     {r.status === "needs_review" && r.ocr?.reconciliation.reason ? (
@@ -344,7 +344,7 @@ export function ReceiptsPanel({
                       </p>
                     ) : null}
                     {r.status === "failed" && r.error ? (
-                      <p className="mt-1 text-xs text-red-600 dark:text-red-400">{r.error}</p>
+                      <p className="mt-1 text-xs text-debit">{r.error}</p>
                     ) : null}
                   </div>
                 </div>
@@ -353,13 +353,13 @@ export function ReceiptsPanel({
                     <>
                       <Link
                         href={`/groups/${group.id}/receipts/${r.id}`}
-                        className="text-xs font-medium text-zinc-700 hover:underline dark:text-zinc-300"
+                        className="text-xs font-medium text-slate hover:underline"
                       >
                         {r.status === "needs_review" ? "Fix & review" : "Review"}
                       </Link>
                       <Link
                         href={`/groups/${group.id}/expenses/new?receiptId=${r.id}`}
-                        className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                        className="rounded-md bg-credit px-2.5 py-1 text-xs font-medium text-white hover:bg-credit/90"
                       >
                         Split items
                       </Link>
@@ -370,7 +370,7 @@ export function ReceiptsPanel({
                       href={r.imageUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline"
                     >
                       View <ExternalLink className="size-3.5" aria-hidden />
                     </a>

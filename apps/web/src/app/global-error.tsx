@@ -21,17 +21,17 @@ export default function GlobalError({
     <html lang="en">
       <body className="flex min-h-screen items-center justify-center p-6">
         <main className="max-w-sm space-y-4 text-center">
-          <h1 className="text-xl font-semibold">Something went wrong</h1>
-          <p className="text-sm text-zinc-600">
+          <h1 className="text-4xl font-semibold tracking-tight">Something went wrong</h1>
+          <p className="text-sm text-slate">
             Please try again. If it keeps happening, reload the page.
           </p>
           {error.digest ? (
-            <p className="font-mono text-xs text-zinc-500">Reference: {error.digest}</p>
+            <p className="font-mono text-xs text-slate">Reference: {error.digest}</p>
           ) : null}
           <button
             type="button"
             onClick={reset}
-            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white"
+            className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper"
           >
             Try again
           </button>

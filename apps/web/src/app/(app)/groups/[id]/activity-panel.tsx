@@ -50,17 +50,17 @@ export function ActivityPanel({
     <div className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold">Activity</h2>
       {items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-zinc-300 py-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
+        <p className="rounded-lg border border-dashed border-line py-8 text-center text-sm text-slate">
           Nothing has happened here yet.
         </p>
       ) : (
-        <ol className="flex flex-col divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ol className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface dark:bg-ink">
           {items.map((a) => (
             <li key={a.id} className="flex items-start gap-3 px-4 py-3">
               <ActivityIcon
                 className={cn(
                   "mt-0.5 size-4 shrink-0",
-                  a.involvesMe ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-400",
+                  a.involvesMe ? "text-credit" : "text-slate",
                 )}
                 aria-hidden
               />
@@ -68,7 +68,7 @@ export function ActivityPanel({
                 <p className={cn("text-sm", a.involvesMe && "font-medium")}>
                   {describeActivity(a, name)}
                 </p>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-slate">
                   <time dateTime={a.createdAt} title={new Date(a.createdAt).toLocaleString()}>
                     {timeAgo(a.createdAt)}
                   </time>
@@ -79,7 +79,7 @@ export function ActivityPanel({
           ))}
         </ol>
       )}
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p className="text-sm text-debit">{error}</p> : null}
       {next ? (
         <Button variant="secondary" loading={loading} onClick={() => void loadOlder()}>
           Show older

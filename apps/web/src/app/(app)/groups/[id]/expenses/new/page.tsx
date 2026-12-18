@@ -37,11 +37,11 @@ export default async function NewExpensePage({
     <div className="flex flex-col gap-6">
       <Link
         href={`/groups/${group.id}`}
-        className="inline-flex items-center gap-1 text-sm text-zinc-600 hover:underline dark:text-zinc-400"
+        className="inline-flex items-center gap-1 text-sm text-slate hover:underline dark:text-slate"
       >
         <ArrowLeft className="size-4" aria-hidden /> {group.name}
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">
+      <h1 className="text-4xl font-semibold tracking-[-0.03em]">
         {initialReceipt?.ocr ? "Split scanned receipt" : "Add an expense"}
       </h1>
       <ExpenseForm

@@ -82,15 +82,15 @@ export function MembersPanel({ group }: { group: GroupDetail }) {
       <h2 className="font-medium">People</h2>
       {error ? <Alert tone="error">{error}</Alert> : null}
       {notice ? <Alert tone="success">{notice}</Alert> : null}
-      <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
+      <ul className="flex flex-col divide-y divide-line">
         {group.participants.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-3 py-2">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">
                 {p.displayName}
-                {p.isMe ? <span className="text-zinc-500"> (you)</span> : null}
+                {p.isMe ? <span className="text-slate"> (you)</span> : null}
               </p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-slate">
                 {p.role === "owner" ? "Owner" : p.isPlaceholder ? "No account yet" : "Member"}
               </p>
             </div>
@@ -136,7 +136,7 @@ export function MembersPanel({ group }: { group: GroupDetail }) {
           <UserPlus className="size-4" aria-hidden />
         </Button>
       </form>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-slate">
         They can be part of every split now. Send them a personal link later and the history becomes
         theirs.
       </p>

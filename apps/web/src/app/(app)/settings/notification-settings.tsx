@@ -51,12 +51,12 @@ export function NotificationSettings({ initial }: { initial: NotificationPrefs }
         <label key={o.key} className="flex cursor-pointer items-start justify-between gap-4">
           <span className="flex flex-col gap-0.5">
             <span className="text-sm font-medium">{o.title}</span>
-            <span className="text-xs text-zinc-500">{o.body}</span>
+            <span className="text-xs text-slate">{o.body}</span>
           </span>
           <input
             type="checkbox"
             role="switch"
-            className="mt-1 size-5 accent-emerald-600"
+            className="mt-1 size-5 accent-cobalt"
             checked={prefs[o.key]}
             disabled={saving === o.key}
             onChange={() => void toggle(o.key)}
@@ -64,7 +64,7 @@ export function NotificationSettings({ initial }: { initial: NotificationPrefs }
         </label>
       ))}
       {error ? <Alert tone="error">{error}</Alert> : null}
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-slate">
         Account emails, such as password resets, are always sent.
       </p>
     </Card>

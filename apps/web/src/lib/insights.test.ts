@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { EXPENSE_CATEGORIES } from "@billsplit/contracts";
-import { CATEGORY_OPTIONS, insightRange, isIsoDate, monthLabel, monthSpan } from "./insights";
+import {
+  CATEGORY_OPTIONS,
+  insightRange,
+  isIsoDate,
+  monthLabel,
+  monthSpan,
+  monthsBack,
+} from "./insights";
 
 describe("categories", () => {
   it("labels every category, Other last", () => {
@@ -38,5 +45,14 @@ describe("isIsoDate", () => {
     for (const bad of ["2026-02-30", "2026-99-99", "2026-1-01", "nope", "", undefined]) {
       expect(isIsoDate(bad)).toBe(false);
     }
+  });
+});
+
+describe("monthsBack", () => {
+  it("steps back across year boundaries and leaves bad input alone", () => {
+    expect(monthsBack("2026-02", 3)).toBe("2025-11");
+    expect(monthsBack("2026-12", 5)).toBe("2026-07");
+    expect(monthsBack("2026-06", 0)).toBe("2026-06");
+    expect(monthsBack("nope", 2)).toBe("nope");
   });
 });

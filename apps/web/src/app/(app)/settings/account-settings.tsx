@@ -96,23 +96,23 @@ export function AccountSettings() {
           ) : null}
         </div>
         {sessions === null ? (
-          <p className="text-sm text-zinc-500">Loading…</p>
+          <p className="text-sm text-slate">Loading…</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="flex flex-col divide-y divide-line">
             {sessions.map((s) => {
               const current = s.token === currentToken;
               return (
                 <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <span className="flex items-center gap-2">
-                    <Monitor className="size-4 text-zinc-400" aria-hidden />
+                    <Monitor className="size-4 text-slate" aria-hidden />
                     <span>
                       {describeDevice(s.userAgent)}
                       {current ? (
-                        <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+                        <span className="ml-2 rounded-full bg-credit-soft px-2 py-0.5 text-xs text-credit">
                           This device
                         </span>
                       ) : null}
-                      <span className="block text-xs text-zinc-500">
+                      <span className="block text-xs text-slate">
                         Since {new Date(s.createdAt).toLocaleDateString()}
                         {s.ipAddress ? ` · ${s.ipAddress}` : ""}
                       </span>
@@ -137,21 +137,21 @@ export function AccountSettings() {
 
       <Card className="flex flex-col gap-3">
         <h2 className="font-medium">Your data</h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-slate">
           Download your profile, groups, expenses, payments and balances as a JSON file.
         </p>
         <a
           href="/api/me/export"
           download
-          className="inline-flex h-10 w-fit items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900"
+          className="inline-flex h-10 w-fit items-center gap-2 rounded-md border border-line bg-surface px-4 text-sm font-medium hover:bg-paper dark:bg-ink"
         >
           <Download className="size-4" aria-hidden /> Download my data
         </a>
       </Card>
 
-      <Card className="flex flex-col gap-3 border-red-200 dark:border-red-900">
-        <h2 className="font-medium text-red-700 dark:text-red-400">Delete account</h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <Card className="flex flex-col gap-3 border-debit/30">
+        <h2 className="font-medium text-debit">Delete account</h2>
+        <p className="text-sm text-slate">
           Your groups keep their history: you stay on past bills as a name without an account, and
           groups you own pass to the longest-standing member. A group only you can open is deleted.
           This cannot be undone.
@@ -161,14 +161,14 @@ export function AccountSettings() {
             <input
               type="password"
               autoComplete="current-password"
-              className="h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="h-10 rounded-md border border-line bg-surface px-3 text-sm dark:bg-ink"
               placeholder="Your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               aria-label="Your password"
             />
             <input
-              className="h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              className="h-10 rounded-md border border-line bg-surface px-3 text-sm dark:bg-ink"
               placeholder='Type "delete" to confirm'
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}

@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { CardDescription, CardTitle } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
 
@@ -29,9 +29,11 @@ export default function ForgotPasswordPage() {
   });
 
   return (
-    <Card className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <CardTitle>Reset your password</CardTitle>
+        <CardTitle className="text-4xl font-semibold tracking-[-0.03em]">
+          Reset your password
+        </CardTitle>
         <CardDescription>
           Enter your email and we will send a link that is valid for one hour.
         </CardDescription>
@@ -54,14 +56,11 @@ export default function ForgotPasswordPage() {
           </Button>
         </form>
       )}
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
-        <Link
-          href="/login"
-          className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-        >
+      <p className="text-center text-sm text-slate">
+        <Link href="/login" className="font-medium text-cobalt hover:underline">
           Back to sign in
         </Link>
       </p>
-    </Card>
+    </div>
   );
 }

@@ -1,13 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AuthPhoto } from "./auth-photo";
+import { LogoMark } from "@/components/ui/logo-mark";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-12">
-      <Link href="/" className="self-center text-2xl font-semibold tracking-tight">
-        BillSplit
-      </Link>
-      {children}
-    </main>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <AuthPhoto />
+      <main className="flex flex-col px-6 py-8 sm:px-12 lg:px-16">
+        <Link
+          href="/"
+          className="flex items-center gap-2 self-start text-lg font-semibold tracking-tight"
+        >
+          <LogoMark />
+          BillSplit
+        </Link>
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 py-12">
+          {children}
+        </div>
+      </main>
+    </div>
   );
 }

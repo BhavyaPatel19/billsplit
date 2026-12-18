@@ -35,11 +35,12 @@ import {
 } from "@/lib/expense-draft";
 import { currencyOptions, describeRate, parseRate, previewConversion } from "@/lib/fx";
 import { money } from "@/lib/money";
+import { seriesBg } from "@/lib/palette";
 import { REPEAT_OPTIONS, toRecurringBody, type RepeatChoice } from "@/lib/recurring";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "h-10 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:border-zinc-700 dark:bg-zinc-900";
+  "h-10 w-full rounded-md border border-line bg-surface px-3 text-sm focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/25";
 
 let keyCounter = 0;
 const newKey = () => `line-${++keyCounter}`;
@@ -59,6 +60,11 @@ export function ExpenseForm({
   const everyone = group.participants.map((p) => p.id);
   const nameOf = useMemo(
     () => new Map(group.participants.map((p) => [p.id, p.isMe ? "You" : p.displayName])),
+    [group.participants],
+  );
+  // Same colour per person as on the expense page and in Insights.
+  const order = useMemo(
+    () => new Map(group.participants.map((p, i) => [p.id, i])),
     [group.participants],
   );
   const newLine = (): LineDraft => ({
@@ -246,10 +252,10 @@ export function ExpenseForm({
                   <img
                     src={initialReceipt.thumbnailUrl}
                     alt="Receipt preview"
-                    className="size-12 rounded border border-zinc-200 object-cover dark:border-zinc-700"
+                    className="size-12 rounded border border-line object-cover"
                   />
                 ) : (
-                  <div className="flex size-12 items-center justify-center rounded border border-zinc-200 bg-zinc-50 text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900">
+                  <div className="flex size-12 items-center justify-center rounded border border-line bg-paper text-slate dark:bg-ink">
                     <ReceiptText className="size-5" aria-hidden />
                   </div>
                 )}
@@ -257,7 +263,7 @@ export function ExpenseForm({
                   <p className="font-medium">
                     Prefilled from {initialReceipt.ocr?.merchant ?? "scanned receipt"}
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-slate">
                     {claimedLines > 0
                       ? `${claimedLines} of ${initialReceipt.ocr?.items.length ?? 0} lines start with the people who claimed them. Check the rest.`
                       : "Tap people on each item to claim what they had."}
@@ -267,7 +273,7 @@ export function ExpenseForm({
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 <Link
                   href={`/groups/${group.id}/receipts/${initialReceipt.id}`}
-                  className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                  className="font-medium text-cobalt hover:underline"
                 >
                   Review receipt
                 </Link>
@@ -276,7 +282,7 @@ export function ExpenseForm({
                     href={initialReceipt.imageUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-zinc-600 hover:underline dark:text-zinc-400"
+                    className="inline-flex items-center gap-1 text-slate hover:underline dark:text-slate"
                   >
                     Image <ExternalLink className="size-3.5" aria-hidden />
                   </a>
@@ -364,7 +370,7 @@ export function ExpenseForm({
                 </label>
               ) : null}
               {repeating ? (
-                <p className="text-xs text-zinc-500 sm:col-span-2">
+                <p className="text-xs text-slate sm:col-span-2">
                   Posted automatically on each date with the same split. You can pause, skip or stop
                   it from the group page.
                 </p>
@@ -424,10 +430,7 @@ export function ExpenseForm({
               canUseReference={!currentQuote?.error}
             />
           ) : null}
-          <div
-            className="flex gap-1 rounded-lg bg-zinc-100 p-1 text-sm dark:bg-zinc-800"
-            role="tablist"
-          >
+          <div className="flex gap-1 rounded-lg bg-line/60 p-1 text-sm" role="tablist">
             {(["simple", "itemized"] as const).map((mode) => (
               <button
                 key={mode}
@@ -437,9 +440,7 @@ export function ExpenseForm({
                 onClick={() => set({ mode })}
                 className={cn(
                   "flex-1 rounded-md px-3 py-1.5 font-medium",
-                  draft.mode === mode
-                    ? "bg-white shadow-sm dark:bg-zinc-950"
-                    : "text-zinc-600 dark:text-zinc-400",
+                  draft.mode === mode ? "bg-surface" : "text-slate",
                 )}
               >
                 {mode === "simple" ? "One amount" : "Item by item"}
@@ -450,18 +451,27 @@ export function ExpenseForm({
 
         {draft.mode === "simple" ? (
           <Card className="flex flex-col gap-4">
+            {/* The amount is the one thing everyone checks, so it gets the size of a price tag. */}
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               Amount ({currency})
-              <input
-                inputMode="decimal"
-                className={inputClass}
-                placeholder="0.00"
-                value={draft.amount}
-                onChange={(e) => set({ amount: e.target.value })}
-              />
+              <span className="relative flex items-center">
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute left-5 text-2xl font-semibold text-slate"
+                >
+                  {currency}
+                </span>
+                <input
+                  inputMode="decimal"
+                  className="h-20 w-full rounded-xl border border-line bg-surface pl-20 pr-5 text-5xl font-semibold tracking-[-0.03em] text-ink placeholder:text-line focus:border-cobalt focus:outline-none focus:ring-4 focus:ring-cobalt/15"
+                  placeholder="0.00"
+                  value={draft.amount}
+                  onChange={(e) => set({ amount: e.target.value })}
+                />
+              </span>
             </label>
             <div
-              className="flex gap-1 rounded-lg bg-zinc-100 p-1 text-xs dark:bg-zinc-800"
+              className="flex gap-1 rounded-lg bg-line/60 p-1 text-xs"
               role="tablist"
               aria-label="How to split"
             >
@@ -476,9 +486,7 @@ export function ExpenseForm({
                   }
                   className={cn(
                     "flex-1 rounded-md px-3 py-1.5 font-medium",
-                    householdOn === on
-                      ? "bg-white shadow-sm dark:bg-zinc-950"
-                      : "text-zinc-600 dark:text-zinc-400",
+                    householdOn === on ? "bg-surface" : "text-slate",
                   )}
                 >
                   {on ? "By household (rent, utilities)" : "Pick people"}
@@ -510,7 +518,7 @@ export function ExpenseForm({
             {draft.lines.map((line, i) => (
               <Card key={line.key} className="flex flex-col gap-3">
                 <div className="grid grid-cols-[1fr_7rem_4rem_auto] items-end gap-2">
-                  <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="flex flex-col gap-1 text-xs font-medium text-slate">
                     Item
                     <input
                       className={inputClass}
@@ -519,7 +527,7 @@ export function ExpenseForm({
                       onChange={(e) => setLine(line.key, { name: e.target.value })}
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="flex flex-col gap-1 text-xs font-medium text-slate">
                     Price
                     <input
                       inputMode="decimal"
@@ -529,7 +537,7 @@ export function ExpenseForm({
                       onChange={(e) => setLine(line.key, { amount: e.target.value })}
                     />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <label className="flex flex-col gap-1 text-xs font-medium text-slate">
                     Qty
                     <input
                       inputMode="numeric"
@@ -570,7 +578,7 @@ export function ExpenseForm({
               {(["tax", "tip", "fee", "discount"] as const).map((k) => (
                 <label
                   key={k}
-                  className="flex flex-col gap-1 text-xs font-medium capitalize text-zinc-600 dark:text-zinc-400"
+                  className="flex flex-col gap-1 text-xs font-medium capitalize text-slate"
                 >
                   {k}
                   <input
@@ -582,7 +590,7 @@ export function ExpenseForm({
                   />
                 </label>
               ))}
-              <p className="text-xs text-zinc-500 sm:col-span-4">
+              <p className="text-xs text-slate sm:col-span-4">
                 Tax, tip, fees and discounts are shared in proportion to what each person had.
               </p>
             </Card>
@@ -595,14 +603,35 @@ export function ExpenseForm({
           <h2 className="font-medium">Who owes what</h2>
           {result.ok ? (
             <>
+              {/* The bill as one bar, cut into each person's part; the list below has the numbers. */}
+              <div aria-hidden className="flex h-4 w-full gap-0.5 overflow-hidden rounded-md">
+                {Object.entries(result.totals)
+                  .filter(([, amount]) => amount > 0)
+                  .map(([pid, amount]) => (
+                    <span
+                      key={pid}
+                      className={cn(
+                        "h-full min-w-1 transition-[flex-grow] duration-300",
+                        seriesBg(order.get(pid) ?? 0),
+                      )}
+                      style={{ flexGrow: amount, flexBasis: 0 }}
+                    />
+                  ))}
+              </div>
               <ul className="flex flex-col gap-1.5 text-sm">
                 {Object.entries(result.totals).map(([pid, amount]) => (
                   <li key={pid} className="flex justify-between gap-3">
-                    <span>{nameOf.get(pid)}</span>
+                    <span className="flex items-center gap-2">
+                      <span
+                        aria-hidden
+                        className={cn("size-2.5 rounded-sm", seriesBg(order.get(pid) ?? 0))}
+                      />
+                      {nameOf.get(pid)}
+                    </span>
                     <span className="text-right font-mono tabular-nums">
                       {money(amount, currency)}
                       {converted ? (
-                        <span className="block text-xs text-zinc-500">
+                        <span className="block text-xs text-slate">
                           {money(converted.perPerson[pid] ?? 0, group.currency)}
                         </span>
                       ) : null}
@@ -610,7 +639,7 @@ export function ExpenseForm({
                   </li>
                 ))}
               </ul>
-              <div className="flex justify-between border-t border-zinc-200 pt-2 text-sm font-medium dark:border-zinc-800">
+              <div className="flex justify-between border-t border-line pt-2 text-sm font-medium">
                 <span>Total</span>
                 <span className="text-right font-mono tabular-nums">
                   {money(result.total, currency)}
@@ -622,7 +651,7 @@ export function ExpenseForm({
                 </span>
               </div>
               {foreign ? (
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-slate">
                   {fx
                     ? `Balances use ${group.currency}. ${describeRate(fx, currency, group.currency)}.`
                     : `Balances use ${group.currency}; the converted amounts appear once there is a rate.`}
@@ -630,9 +659,7 @@ export function ExpenseForm({
               ) : null}
             </>
           ) : (
-            <p className={cn("text-sm", touched ? "text-red-600" : "text-zinc-500")}>
-              {result.error}
-            </p>
+            <p className={cn("text-sm", touched ? "text-debit" : "text-slate")}>{result.error}</p>
           )}
         </Card>
         {serverError ? <Alert tone="error">{serverError}</Alert> : null}
@@ -672,13 +699,13 @@ function FxPanel({
 }) {
   return (
     <div
-      className="flex flex-col gap-2 rounded-md bg-zinc-50 p-3 text-sm dark:bg-zinc-900"
+      className="flex flex-col gap-2 rounded-md bg-paper p-3 text-sm dark:bg-ink"
       data-testid="fx-panel"
     >
       {manualOn ? (
         <>
-          {error ? <p className="text-red-600 dark:text-red-400">{error}</p> : null}
-          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          {error ? <p className="text-debit">{error}</p> : null}
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate">
             {`${to} for 1 ${from}`}
             <input
               inputMode="decimal"
@@ -691,7 +718,7 @@ function FxPanel({
           {canUseReference ? (
             <button
               type="button"
-              className="self-start text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+              className="self-start text-xs font-medium text-cobalt hover:underline"
               onClick={() => onManual(false)}
             >
               Use the reference rate
@@ -699,20 +726,20 @@ function FxPanel({
           ) : null}
         </>
       ) : loading ? (
-        <p className="text-zinc-500">Looking up the {from} rate…</p>
+        <p className="text-slate">Looking up the {from} rate…</p>
       ) : fx ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span>{describeRate(fx, from, to)}</span>
           <button
             type="button"
-            className="text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+            className="text-xs font-medium text-cobalt hover:underline"
             onClick={() => onManual(true)}
           >
             Enter a rate instead
           </button>
         </div>
       ) : null}
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-slate">
         The rate is saved with the expense, so its {to} amount never changes later.
       </p>
     </div>
@@ -751,7 +778,7 @@ function HouseholdOptions({
   return (
     <div className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate">
           Kind of bill
           <select
             className={inputClass}
@@ -762,7 +789,7 @@ function HouseholdOptions({
             <option value="usage">Utilities: by days at home</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate">
           Covers from
           <input
             type="date"
@@ -771,7 +798,7 @@ function HouseholdOptions({
             onChange={(e) => e.target.value && onPeriod({ ...period, from: e.target.value })}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate">
           to
           <input
             type="date"
@@ -787,7 +814,7 @@ function HouseholdOptions({
           {split.residents.map((r) => (
             <li key={r.participantId} className="flex justify-between gap-3">
               <span>{nameOf.get(r.participantId) ?? "Someone"}</span>
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-slate">
                 {daysFor(r)} of {length} days
                 {basis === "rent" && r.weight !== undefined ? ` · room weight ${r.weight}` : ""}
               </span>
@@ -795,13 +822,13 @@ function HouseholdOptions({
           ))}
         </ul>
       ) : null}
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-slate">
         {basis === "rent"
           ? "Bigger rooms pay more, and anyone who moved in or out pays for the days they lived there. Trips don't change rent."
           : "Each person pays for the days they were home, so trips come off."}{" "}
         <Link
           href={`/groups/${groupId}#household`}
-          className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="font-medium text-cobalt hover:underline"
         >
           Edit rooms, move dates and trips
         </Link>
@@ -865,7 +892,7 @@ function SplitEditor({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        <span className="text-xs font-medium text-slate">
           {compact ? "Who had it" : "Split between"}
         </span>
         {everyone.map((pid) => {
@@ -879,8 +906,8 @@ function SplitEditor({
               className={cn(
                 "rounded-full border px-3 py-1 text-sm transition-colors",
                 on
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-                  : "border-zinc-300 text-zinc-500 dark:border-zinc-700",
+                  ? "border-cobalt bg-cobalt text-white dark:text-paper"
+                  : "border-line text-slate hover:border-slate",
               )}
             >
               {nameOf.get(pid)}
@@ -894,9 +921,7 @@ function SplitEditor({
               onClick={() => applyPeople(everyone)}
               className={cn(
                 "rounded px-2 py-0.5 text-xs font-medium transition-colors",
-                allSelected
-                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                allSelected ? "bg-ink text-paper" : "text-slate hover:bg-line/60 dark:text-slate",
               )}
             >
               Everyone
@@ -908,8 +933,8 @@ function SplitEditor({
                 className={cn(
                   "rounded px-2 py-0.5 text-xs font-medium transition-colors",
                   onlyMeSelected
-                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                    : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                    ? "bg-ink text-paper"
+                    : "text-slate hover:bg-line/60 dark:text-slate",
                 )}
               >
                 Just me
@@ -927,8 +952,8 @@ function SplitEditor({
             className={cn(
               "rounded px-2 py-1",
               draft.kind === k
-                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                ? "bg-ink text-paper"
+                : "text-slate hover:bg-line/60 dark:text-slate",
             )}
           >
             {k === "percent" && compact ? "Custom % (a bite)" : KIND_LABEL[k]}
@@ -949,7 +974,7 @@ function SplitEditor({
                 }
                 aria-label={`${KIND_LABEL[draft.kind]} for ${nameOf.get(pid)}`}
               />
-              <span className="w-6 text-xs text-zinc-500">
+              <span className="w-6 text-xs text-slate">
                 {draft.kind === "percent" ? "%" : draft.kind === "shares" ? "×" : ""}
               </span>
             </label>

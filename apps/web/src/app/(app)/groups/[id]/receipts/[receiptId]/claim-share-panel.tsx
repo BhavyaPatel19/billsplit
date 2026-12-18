@@ -86,7 +86,7 @@ export function ClaimSharePanel({
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <Users className="size-4 text-emerald-700 dark:text-emerald-400" aria-hidden />
+        <Users className="size-4 text-credit" aria-hidden />
         <h2 className="text-sm font-semibold">Let friends claim their items</h2>
       </div>
 
@@ -98,7 +98,7 @@ export function ClaimSharePanel({
               aria-label="Claim link"
               value={link.url}
               onFocus={(e) => e.currentTarget.select()}
-              className="h-9 min-w-0 flex-1 rounded-md border border-zinc-300 bg-zinc-50 px-2.5 text-xs dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-9 min-w-0 flex-1 rounded-md border border-line bg-paper px-2.5 text-xs"
             />
             <Button
               type="button"
@@ -120,7 +120,7 @@ export function ClaimSharePanel({
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-slate">
             Anyone with the link can tap items, no account needed. It works until{" "}
             {new Date(link.expiresAt).toLocaleString(undefined, {
               dateStyle: "medium",
@@ -130,7 +130,7 @@ export function ClaimSharePanel({
             <button
               type="button"
               disabled={busy}
-              className="font-medium text-red-700 underline underline-offset-2 disabled:opacity-60 dark:text-red-400"
+              className="font-medium text-debit underline underline-offset-2 disabled:opacity-60"
               onClick={() =>
                 void run(async () => {
                   await api(`${base}/claim-link`, z.unknown(), { method: "DELETE" });
@@ -144,7 +144,7 @@ export function ClaimSharePanel({
         </>
       ) : (
         <>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-slate">
             Share a link and everyone taps what they had on their own phone. You still review the
             split before it is saved.
           </p>
@@ -165,10 +165,7 @@ export function ClaimSharePanel({
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <div
-        aria-live="polite"
-        className="flex flex-col gap-1.5 border-t border-zinc-200 pt-3 dark:border-zinc-800"
-      >
+      <div aria-live="polite" className="flex flex-col gap-1.5 border-t border-line pt-3">
         <p className="text-sm font-medium tabular-nums">
           {claimedLines} of {itemCount} {itemCount === 1 ? "line" : "lines"} claimed
         </p>
@@ -177,16 +174,16 @@ export function ClaimSharePanel({
             {perPerson.map((p) => (
               <li
                 key={p.id}
-                className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                className="rounded-full bg-credit-soft px-2.5 py-0.5 text-xs font-medium text-credit"
               >
                 {p.name} · {p.lines}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-zinc-500">Nobody has tapped anything yet.</p>
+          <p className="text-xs text-slate">Nobody has tapped anything yet.</p>
         )}
-        <p className="text-xs text-zinc-500">Changing the line items clears what people claimed.</p>
+        <p className="text-xs text-slate">Changing the line items clears what people claimed.</p>
       </div>
     </Card>
   );

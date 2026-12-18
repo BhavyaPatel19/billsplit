@@ -62,3 +62,10 @@ export function isIsoDate(value: string | undefined): value is string {
   const d = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
+
+/** The month `n` months before a YYYY-MM month ("2026-02", 3 -> "2025-11"). */
+export function monthsBack(month: string, n: number): string {
+  if (!MONTH_RE.test(month)) return month;
+  const index = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 - n;
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
+}

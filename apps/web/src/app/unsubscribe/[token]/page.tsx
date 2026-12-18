@@ -4,6 +4,7 @@ import { UnsubscribeStatusSchema } from "@billsplit/contracts";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { serverApiUrl } from "@/lib/api";
 import { UnsubscribeButton } from "./unsubscribe-button";
+import { LogoMark } from "@/components/ui/logo-mark";
 
 export const metadata: Metadata = {
   title: "Unsubscribe · BillSplit",
@@ -21,7 +22,11 @@ export default async function UnsubscribePage({ params }: { params: Promise<{ to
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-12">
-      <Link href="/" className="self-center text-2xl font-semibold tracking-tight">
+      <Link
+        href="/"
+        className="flex items-center gap-2 self-center text-lg font-semibold tracking-tight"
+      >
+        <LogoMark />
         BillSplit
       </Link>
       <Card className="flex flex-col gap-4">

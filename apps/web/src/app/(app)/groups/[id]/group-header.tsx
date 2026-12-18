@@ -76,19 +76,19 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
     <header className="flex flex-col gap-4">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1 text-sm text-zinc-600 hover:underline dark:text-zinc-400"
+        className="inline-flex items-center gap-1 text-sm text-slate hover:underline dark:text-slate"
       >
         <ArrowLeft className="size-4" aria-hidden /> All groups
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{group.name}</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <h1 className="text-3xl font-semibold tracking-[-0.025em]">{group.name}</h1>
+          <p className="text-sm text-slate">
             {group.memberCount} {group.memberCount === 1 ? "person" : "people"} ·{" "}
             {group.myRole === "owner" ? (
               <select
                 aria-label="Group currency"
-                className="rounded border border-transparent bg-transparent text-sm hover:border-zinc-300 dark:hover:border-zinc-700"
+                className="rounded border border-transparent bg-transparent text-sm hover:border-line"
                 value={group.currency}
                 disabled={busy === "currency"}
                 onChange={(e) => void changeCurrency(e.target.value)}
@@ -116,7 +116,7 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400"
+                className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate"
                 aria-hidden
               />
               <input
@@ -125,7 +125,7 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
                 name="q"
                 maxLength={200}
                 placeholder="Search bills, items, stores"
-                className="h-10 w-56 rounded-md border border-zinc-300 bg-white pl-8 pr-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                className="h-10 w-56 rounded-md border border-line bg-surface pl-8 pr-3 text-sm dark:bg-ink"
               />
             </div>
           </form>
@@ -168,7 +168,7 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
       {inviteUrl ? (
         <Alert tone="success" title="Share this link (valid for 7 days)">
           <div className="flex flex-wrap items-center gap-2">
-            <code className="break-all rounded bg-white/60 px-2 py-1 text-xs dark:bg-black/30">
+            <code className="break-all rounded bg-surface/60 px-2 py-1 text-xs dark:bg-black/30">
               {inviteUrl}
             </code>
             <Button size="sm" variant="secondary" onClick={copy}>

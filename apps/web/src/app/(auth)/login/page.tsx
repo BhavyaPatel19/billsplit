@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { CardDescription, CardTitle } from "@/components/ui/card";
 import { fetchMeta } from "@/lib/api";
 import { LoginForm } from "./login-form";
 
@@ -12,9 +12,9 @@ export default async function LoginPage({
 }) {
   const [{ next, reset }, meta] = await Promise.all([searchParams, fetchMeta()]);
   return (
-    <Card className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <CardTitle>Welcome back</CardTitle>
+        <CardTitle className="text-4xl font-semibold tracking-[-0.03em]">Welcome back</CardTitle>
         <CardDescription>Sign in to see who owes whom.</CardDescription>
       </div>
       <LoginForm
@@ -22,15 +22,12 @@ export default async function LoginPage({
         next={next ?? "/dashboard"}
         justReset={reset === "1"}
       />
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-center text-sm text-slate">
         New here?{" "}
-        <Link
-          href="/signup"
-          className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-        >
+        <Link href="/signup" className="font-medium text-cobalt hover:underline">
           Create an account
         </Link>
       </p>
-    </Card>
+    </div>
   );
 }

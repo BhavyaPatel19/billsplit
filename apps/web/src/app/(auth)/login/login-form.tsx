@@ -127,7 +127,7 @@ export function LoginForm({
       <div className="-mt-2 text-right">
         <Link
           href="/forgot-password"
-          className="text-sm text-zinc-600 hover:underline dark:text-zinc-400"
+          className="text-sm text-slate hover:underline dark:text-slate"
         >
           Forgot password?
         </Link>
@@ -135,10 +135,10 @@ export function LoginForm({
       <Button type="submit" loading={isSubmitting} className="w-full">
         Sign in
       </Button>
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-zinc-400">
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-slate">
+        <span className="h-px flex-1 bg-line" />
         or
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+        <span className="h-px flex-1 bg-line" />
       </div>
       <Button
         type="button"
@@ -208,7 +208,7 @@ function SecondFactorStep({ onDone, onBack }: { onDone: () => void; onBack: () =
         value={code}
         onChange={(e) => setCode(useBackup ? e.target.value : cleanTotpCode(e.target.value))}
       />
-      <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+      <label className="flex items-center gap-2 text-sm text-slate">
         <input
           type="checkbox"
           checked={trustDevice}
@@ -227,14 +227,14 @@ function SecondFactorStep({ onDone, onBack }: { onDone: () => void; onBack: () =
       <div className="flex justify-between text-sm">
         <button
           type="button"
-          className="text-zinc-600 hover:underline dark:text-zinc-400"
+          className="text-slate hover:underline dark:text-slate"
           onClick={onBack}
         >
           Back
         </button>
         <button
           type="button"
-          className="text-zinc-600 hover:underline dark:text-zinc-400"
+          className="text-slate hover:underline dark:text-slate"
           onClick={() => {
             setUseBackup(!useBackup);
             setCode("");
