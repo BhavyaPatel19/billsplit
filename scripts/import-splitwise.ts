@@ -219,7 +219,8 @@ export function buildPlan(text: string, groupName: string, me: string): Plan {
     const creditors = [...row.nets].filter(([, c]) => c > 0);
     if (creditors.length === 0) continue; // nothing owed (e.g. someone paid only for themselves)
 
-    if (/^payment$/i.test(row.category)) {
+    // Splitwise files "Settle all balances" under General, not Payment: it is still a payment.
+    if (/^payment$/i.test(row.category) || /^settle all balances$/i.test(row.description.trim())) {
       for (const [k, t] of pairUp(row.nets).entries()) {
         plan.payments.push({
           key: keyFor(groupName, row, k),

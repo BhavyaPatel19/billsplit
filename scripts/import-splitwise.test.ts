@@ -77,6 +77,25 @@ test("turns payments into settlements from the payer", () => {
   assert.match(plan.payments[0]!.note, /2025-02-01/);
 });
 
+test("treats Settle all balances as a payment even when filed under General", () => {
+  const csv = [
+    "Date,Description,Category,Cost,Currency,Ana Lee,Bo Kim",
+    "",
+    "2025-01-05,Cabin,General,100.00,USD,50.00,-50.00",
+    "2025-01-09,Settle all balances,General,50.00,USD,-50.00,50.00",
+    "",
+    "2025-01-10,Total balance, , ,USD,0.00,0.00",
+    "",
+  ].join("\n");
+  const plan = buildPlan(csv, "Trip", "Ana Lee");
+  assert.equal(plan.expenses.length, 1);
+  assert.equal(plan.payments.length, 1);
+  assert.deepEqual(
+    [plan.payments[0]!.from, plan.payments[0]!.to, plan.payments[0]!.amountCents],
+    ["Bo Kim", "Ana Lee", 5000],
+  );
+});
+
 test("final balances match the Total balance row", () => {
   const plan = buildPlan(SAMPLE, "Trip", "Ana Lee");
   assert.deepEqual(Object.fromEntries(plan.expected.get("USD")!), Object.fromEntries(plan.totals!));
