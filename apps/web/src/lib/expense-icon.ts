@@ -424,3 +424,45 @@ export const ICON_EMOJI: Record<string, string> = {
   electronics: "🎧",
   receipt: "🧾",
 };
+
+/** Short names for each kind, for filter chips and screen readers. */
+export const ICON_LABELS: Record<string, string> = {
+  "cooking-oil": "Cooking oil",
+  coffee: "Coffee",
+  pizza: "Pizza",
+  dessert: "Dessert",
+  snacks: "Snacks",
+  drinks: "Drinks",
+  meal: "Meals",
+  eggs: "Eggs",
+  dairy: "Dairy",
+  bakery: "Bread",
+  produce: "Fruit and veg",
+  flight: "Flights",
+  fuel: "Fuel",
+  ride: "Rides",
+  utilities: "Utilities",
+  internet: "Internet",
+  cleaning: "Cleaning",
+  furniture: "Home things",
+  rent: "Rent",
+  "grocery-store": "Store runs",
+  groceries: "Groceries",
+  online: "Online orders",
+  medical: "Medical",
+  gift: "Gifts",
+  tickets: "Tickets",
+  haircut: "Haircuts",
+  stationery: "Stationery",
+  electronics: "Electronics",
+  receipt: "Other",
+};
+
+const BY_KEY = new Map<string, ExpenseIconInfo>(
+  [...MATCHERS.map((m) => m.info), ...Object.values(BY_CATEGORY)].map((i) => [i.key, i]),
+);
+
+/** The icon info for a key that `iconFor` returned; a plain receipt for anything else. */
+export function iconByKey(key: string): ExpenseIconInfo {
+  return BY_KEY.get(key) ?? BY_CATEGORY.other;
+}
