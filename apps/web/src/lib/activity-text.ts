@@ -17,6 +17,14 @@ export function describeActivity(a: Activity, name: (participantId: string) => s
       return `${who} recorded ${name(a.data.fromId)} paying ${name(a.data.toId)} ${money(a.data.amountCents, a.data.currency)}`;
     case "payment.removed":
       return `${who} removed a payment of ${money(a.data.amountCents, a.data.currency)} from ${name(a.data.fromId)} to ${name(a.data.toId)}`;
+    case "comment.posted":
+      return `${who} commented on ${a.data.on === "payment" ? "a payment" : a.data.description}`;
+    case "exclusion.requested":
+      return `${name(a.data.requesterId)} asked to be left out of ${a.data.description}`;
+    case "exclusion.approved":
+      return `${who} took ${name(a.data.requesterId)} off ${a.data.description}`;
+    case "exclusion.declined":
+      return `${who} kept ${name(a.data.requesterId)} on ${a.data.description}`;
     case "member.joined":
       return `${a.data.displayName} joined the group`;
     case "member.merged":
