@@ -50,9 +50,9 @@ export function AskBox({ groupId, initial }: { groupId: string; initial: Assista
   const out = remaining <= 0;
 
   return (
-    <section aria-labelledby="ask" className="flex flex-col gap-4">
+    <section id="ask" aria-labelledby="ask-title" className="flex scroll-mt-24 flex-col gap-4">
       <div>
-        <h2 id="ask" className="inline-flex items-center gap-2 text-xl font-semibold">
+        <h2 id="ask-title" className="inline-flex items-center gap-2 text-xl font-semibold">
           <Sparkles className="size-5 text-cobalt" aria-hidden /> Ask about this group
         </h2>
         <p className="text-sm text-slate">
