@@ -75,6 +75,7 @@ export function buildReport(args: {
       id: e.id,
       spentOn: e.spentOn,
       description: e.description,
+      category: e.category,
       payerId: e.payerId,
       totalCents: e.totalCents,
       shares: Object.fromEntries(e.shares.map((s) => [s.participantId, s.owedCents])),

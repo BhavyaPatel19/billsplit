@@ -72,6 +72,19 @@ const EnvSchema = z
     RECEIPT_DAILY_SAMPLE_LIMIT: z.coerce.number().int().nonnegative().default(30),
 
     /**
+     * The group assistant. `claude`: Claude Haiku answers questions about a group (needs
+     * ANTHROPIC_API_KEY). `fixture`: canned answers from the same facts, no model, no cost.
+     * `off`: the assistant answers 503. Defaults to `claude` when a key is set, else `off`.
+     */
+    ASSISTANT_PROVIDER: z.enum(["claude", "fixture", "off"]).optional(),
+    ANTHROPIC_API_KEY: z
+      .string()
+      .optional()
+      .transform((v) => (v && v.length > 0 ? v : undefined)),
+    /** Questions each user may ask the assistant per rolling 24 hours, so spend stays bounded. */
+    ASSISTANT_DAILY_LIMIT: z.coerce.number().int().nonnegative().default(20),
+
+    /**
      * Where exchange rates come from. `frankfurter`: ECB reference rates from a free public API
      * (no sign-up or key). `fixture`: built-in fixed rates, for offline development.
      */

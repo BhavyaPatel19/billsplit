@@ -39,6 +39,8 @@ import { metaRoutes } from "./routes/meta.js";
 import { pantryRoutes } from "./routes/pantry.js";
 import { receiptRoutes } from "./routes/receipts.js";
 import { reportRoutes } from "./routes/report.js";
+import { assistantRoutes } from "./routes/assistant.js";
+import { createAssistant, type AssistantProvider } from "./lib/assistant-provider.js";
 import { searchRoutes } from "./routes/search.js";
 import { recurringRoutes } from "./routes/recurring.js";
 
@@ -56,6 +58,8 @@ export interface AppDeps {
   errorTracker?: ErrorTracker;
   /** Daily exchange rates for amounts in another currency than a group's. */
   fx: FxRates;
+  /** Answers questions about a group. Built from env when left out; null when it is off. */
+  assistant?: AssistantProvider | null;
   startedAt?: Date;
 }
 
@@ -72,6 +76,7 @@ export function createApp({
   recurring,
   errorTracker = noopErrorTracker,
   fx,
+  assistant = createAssistant(env),
   startedAt = new Date(),
 }: AppDeps) {
   // Everything lives under /api so the reverse proxy and Next.js rewrites forward the prefix as-is.
@@ -134,6 +139,7 @@ export function createApp({
   app.route("/", householdRoutes(db));
   app.route("/", pantryRoutes(db, notifier));
   app.route("/", reportRoutes(db));
+  app.route("/", assistantRoutes(db, assistant, env.ASSISTANT_DAILY_LIMIT, logger));
   app.route("/", searchRoutes(db));
   app.route("/", insightRoutes(db));
   app.route("/", inviteRoutes(db));

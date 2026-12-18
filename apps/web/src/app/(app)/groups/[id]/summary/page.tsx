@@ -1,19 +1,21 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GroupDetailSchema, ReportSchema } from "@billsplit/contracts";
+import { AssistantStateSchema, GroupDetailSchema, ReportSchema } from "@billsplit/contracts";
 import { money } from "@/lib/money";
 import { serverApi } from "@/lib/server-api";
 import { standingSentence, summarise } from "@/lib/summary";
 import { cn } from "@/lib/utils";
+import { AskBox } from "./ask-box";
 
 export const metadata = { title: "Summary · BillSplit" };
 
 export default async function SummaryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [group, report] = await Promise.all([
+  const [group, report, assistant] = await Promise.all([
     serverApi(`/groups/${id}`, GroupDetailSchema),
     serverApi(`/groups/${id}/report`, ReportSchema),
+    serverApi(`/groups/${id}/assistant`, AssistantStateSchema),
   ]);
   if (!group || !report) notFound();
 
@@ -80,6 +82,8 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
           ) : null}
         </section>
       ) : null}
+
+      {assistant?.available ? <AskBox groupId={id} initial={assistant} /> : null}
 
       <section aria-labelledby="open" className="flex flex-col gap-3">
         <h2 id="open" className="text-xl font-semibold">
