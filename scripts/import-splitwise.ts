@@ -283,7 +283,7 @@ export function buildPlan(text: string, groupName: string, me: string): Plan {
 // ---------------------------------------------------------------------------------------------
 // Network
 
-class Api {
+export class Api {
   private readonly base: string;
   private readonly cookie: string;
 
