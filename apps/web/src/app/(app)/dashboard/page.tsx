@@ -1,9 +1,13 @@
-import { Users } from "lucide-react";
+import { UserMinus, Users } from "lucide-react";
 import Link from "next/link";
-import { BalancesResponseSchema, GroupListResponseSchema } from "@billsplit/contracts";
+import {
+  BalancesResponseSchema,
+  GroupListResponseSchema,
+  WaitingRequestsResponseSchema,
+} from "@billsplit/contracts";
 import { Alert } from "@/components/ui/alert";
 import { money } from "@/lib/money";
-import { buildOverview, type GroupPosition } from "@/lib/overview";
+import { buildOverview, waitingTitle, type GroupPosition } from "@/lib/overview";
 import { serverApi } from "@/lib/server-api";
 import { getServerSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -54,11 +58,13 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ verified?: string }>;
 }) {
-  const [{ verified }, session, list] = await Promise.all([
+  const [{ verified }, session, list, waiting] = await Promise.all([
     searchParams,
     getServerSession(),
     serverApi("/groups", GroupListResponseSchema),
+    serverApi("/me/waiting-requests", WaitingRequestsResponseSchema),
   ]);
+  const requests = waiting?.requests ?? [];
   const user = session!.user;
   const groups = list?.groups ?? [];
   const balances = new Map(
@@ -126,6 +132,32 @@ export default async function DashboardPage({
         </div>
         <CreateGroupForm />
       </section>
+
+      {requests.length > 0 ? (
+        <section aria-labelledby="waiting-heading" className="flex flex-col gap-3">
+          <h2 id="waiting-heading" className="text-lg font-semibold">
+            {waitingTitle(requests.length)}
+          </h2>
+          <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+            {requests.map((w) => (
+              <li key={w.id}>
+                <Link
+                  href={`/groups/${w.groupId}/expenses/${w.expenseId}`}
+                  className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-paper"
+                >
+                  <UserMinus className="size-4 shrink-0 text-debit" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium">{w.requesterName}</span> asked to be left out of{" "}
+                    <span className="font-medium">{w.description}</span>
+                    <span className="block text-xs text-slate">In {w.groupName}</span>
+                  </span>
+                  <span className="shrink-0 text-cobalt">Answer</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {groups.length === 0 ? (
         <section className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-line bg-surface px-6 py-14 text-center">

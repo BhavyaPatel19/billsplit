@@ -42,3 +42,25 @@ export const ThreadSummarySchema = z.object({
   openRequests: z.array(z.uuid()),
 });
 export type ThreadSummary = z.infer<typeof ThreadSummarySchema>;
+
+/** Per expense id, for the rows of a group's expense list. Expenses with no thread are left out. */
+export const GroupThreadsResponseSchema = z.object({
+  threads: z.record(z.string(), ThreadSummarySchema),
+});
+export type GroupThreadsResponse = z.infer<typeof GroupThreadsResponseSchema>;
+
+/** Open "leave me out" requests the caller can answer, across their groups. */
+export const WaitingRequestsResponseSchema = z.object({
+  requests: z.array(
+    z.object({
+      id: z.uuid(),
+      groupId: z.uuid(),
+      groupName: z.string(),
+      expenseId: z.uuid(),
+      description: z.string(),
+      requesterName: z.string(),
+      createdAt: z.iso.datetime(),
+    }),
+  ),
+});
+export type WaitingRequestsResponse = z.infer<typeof WaitingRequestsResponseSchema>;

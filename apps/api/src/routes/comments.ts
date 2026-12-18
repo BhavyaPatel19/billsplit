@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { describeRoute, resolver } from "hono-openapi";
 import { schema, type Db } from "@billsplit/db";
@@ -7,6 +7,10 @@ import {
   CommentSchema,
   CommentThreadSchema,
   ExclusionRequestBodySchema,
+  GroupThreadsResponseSchema,
+  WaitingRequestsResponseSchema,
+  type ThreadSummary,
+  type WaitingRequestsResponse,
   type Comment,
   type ExpenseInput,
 } from "@billsplit/contracts";
@@ -87,6 +91,8 @@ export function commentRoutes(db: Db, notifier: Notifier) {
   router.use("/groups/:id/expenses/:expenseId/exclusion-requests", requireSession);
   router.use("/groups/:id/expenses/:expenseId/exclusion-requests/*", requireSession);
   router.use("/groups/:id/settlements/:settlementId/comments", requireSession);
+  router.use("/groups/:id/threads", requireSession);
+  router.use("/me/waiting-requests", requireSession);
 
   const expenseIn = async (groupId: string, expenseId: string) => {
     const [row] = await loadExpenses(db, groupId, expenseId);
@@ -422,6 +428,125 @@ export function commentRoutes(db: Db, notifier: Notifier) {
       responses: { 200: { description: "OK", content: json(CommentSchema) } },
     }),
     answer("declined"),
+  );
+
+  // ---- summaries for lists -----------------------------------------------------------------
+
+  router.get(
+    "/groups/:id/threads",
+    describeRoute({
+      tags: ["comments"],
+      summary: "Comment counts and open requests per expense, for list rows",
+      responses: { 200: { description: "OK", content: json(GroupThreadsResponseSchema) } },
+    }),
+    async (c) => {
+      const m = await requireMembership(db, c.get("session")!.user.id, c.req.param("id"));
+      const r = await ParticipantResolver.forGroup(db, m.group.id);
+      const t = schema.expenseComments;
+      const counts = await db
+        .select({ expenseId: t.expenseId, n: count() })
+        .from(t)
+        .where(and(eq(t.groupId, m.group.id), isNotNull(t.expenseId), eq(t.kind, "comment")))
+        .groupBy(t.expenseId);
+      const open = await db
+        .select({ expenseId: t.expenseId, authorId: t.authorParticipantId })
+        .from(t)
+        .where(
+          and(eq(t.groupId, m.group.id), eq(t.kind, "exclusion_request"), eq(t.status, "open")),
+        );
+      const threads: Record<string, ThreadSummary> = {};
+      const of = (id: string) => (threads[id] ??= { commentCount: 0, openRequests: [] });
+      for (const row of counts) if (row.expenseId) of(row.expenseId).commentCount = row.n;
+      for (const row of open) {
+        if (row.expenseId && row.authorId)
+          of(row.expenseId).openRequests.push(r.resolve(row.authorId));
+      }
+      return c.json({ threads }, 200);
+    },
+  );
+
+  router.get(
+    "/me/waiting-requests",
+    describeRoute({
+      tags: ["comments"],
+      summary: "Open leave-me-out requests you can answer, across your groups",
+      responses: { 200: { description: "OK", content: json(WaitingRequestsResponseSchema) } },
+    }),
+    async (c) => {
+      const userId = c.get("session")!.user.id;
+      const mine = await db
+        .select({ participant: schema.participants, group: schema.groups })
+        .from(schema.participants)
+        .innerJoin(schema.groups, eq(schema.groups.id, schema.participants.groupId))
+        .where(
+          and(
+            eq(schema.participants.userId, userId),
+            isNull(schema.participants.mergedIntoId),
+            isNull(schema.groups.deletedAt),
+          ),
+        );
+      if (mine.length === 0) return c.json({ requests: [] }, 200);
+      const t = schema.expenseComments;
+      const open = await db
+        .select({
+          request: t,
+          expense: schema.expenses,
+          version: schema.expenseVersions,
+        })
+        .from(t)
+        .innerJoin(schema.expenses, eq(schema.expenses.id, t.expenseId))
+        .innerJoin(
+          schema.expenseVersions,
+          eq(schema.expenseVersions.id, schema.expenses.currentVersionId),
+        )
+        .where(
+          and(
+            inArray(
+              t.groupId,
+              mine.map((m) => m.group.id),
+            ),
+            eq(t.kind, "exclusion_request"),
+            eq(t.status, "open"),
+            isNull(schema.expenses.deletedAt),
+          ),
+        )
+        .orderBy(asc(t.createdAt));
+
+      const resolvers = new Map<string, ParticipantResolver>();
+      const requests: WaitingRequestsResponse["requests"] = [];
+      for (const row of open) {
+        const m = mine.find((x) => x.group.id === row.request.groupId)!;
+        let r = resolvers.get(m.group.id);
+        if (!r) {
+          r = await ParticipantResolver.forGroup(db, m.group.id);
+          resolvers.set(m.group.id, r);
+        }
+        const me = m.participant.id;
+        const mayAnswer =
+          m.participant.role === "owner" ||
+          r.resolve(row.version.payerId) === me ||
+          (row.expense.createdBy !== null && r.resolve(row.expense.createdBy) === me);
+        const requester = row.request.authorParticipantId
+          ? r.resolve(row.request.authorParticipantId)
+          : null;
+        if (!mayAnswer || !requester || requester === me) continue;
+        const [person] = await db
+          .select({ name: schema.participants.displayName })
+          .from(schema.participants)
+          .where(eq(schema.participants.id, requester))
+          .limit(1);
+        requests.push({
+          id: row.request.id,
+          groupId: m.group.id,
+          groupName: m.group.name,
+          expenseId: row.expense.id,
+          description: row.version.description,
+          requesterName: person?.name ?? "Someone",
+          createdAt: row.request.createdAt.toISOString(),
+        });
+      }
+      return c.json({ requests }, 200);
+    },
   );
 
   return router;

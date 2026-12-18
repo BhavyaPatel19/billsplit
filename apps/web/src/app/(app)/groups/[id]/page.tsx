@@ -1,10 +1,11 @@
-import { Plus, Receipt, Repeat } from "lucide-react";
+import { MessageCircle, Plus, Receipt, Repeat, UserMinus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ActivityListResponseSchema,
   BalancesResponseSchema,
   ExpenseListResponseSchema,
+  GroupThreadsResponseSchema,
   GroupDetailSchema,
   HouseholdResponseSchema,
   PantryListResponseSchema,
@@ -35,18 +36,29 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function GroupPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [group, list, balances, receiptList, activity, recurring, household, pantry, meta] =
-    await Promise.all([
-      serverApi(`/groups/${id}`, GroupDetailSchema),
-      serverApi(`/groups/${id}/expenses`, ExpenseListResponseSchema),
-      serverApi(`/groups/${id}/balances`, BalancesResponseSchema),
-      serverApi(`/groups/${id}/receipts`, ReceiptListResponseSchema),
-      serverApi(`/groups/${id}/activity?limit=15`, ActivityListResponseSchema),
-      serverApi(`/groups/${id}/recurring`, RecurringListResponseSchema),
-      serverApi(`/groups/${id}/household`, HouseholdResponseSchema),
-      serverApi(`/groups/${id}/pantry`, PantryListResponseSchema),
-      fetchMeta(),
-    ]);
+  const [
+    group,
+    list,
+    balances,
+    receiptList,
+    activity,
+    recurring,
+    household,
+    pantry,
+    meta,
+    threads,
+  ] = await Promise.all([
+    serverApi(`/groups/${id}`, GroupDetailSchema),
+    serverApi(`/groups/${id}/expenses`, ExpenseListResponseSchema),
+    serverApi(`/groups/${id}/balances`, BalancesResponseSchema),
+    serverApi(`/groups/${id}/receipts`, ReceiptListResponseSchema),
+    serverApi(`/groups/${id}/activity?limit=15`, ActivityListResponseSchema),
+    serverApi(`/groups/${id}/recurring`, RecurringListResponseSchema),
+    serverApi(`/groups/${id}/household`, HouseholdResponseSchema),
+    serverApi(`/groups/${id}/pantry`, PantryListResponseSchema),
+    fetchMeta(),
+    serverApi(`/groups/${id}/threads`, GroupThreadsResponseSchema),
+  ]);
   if (
     !group ||
     !list ||
@@ -160,6 +172,15 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                               <span className="min-w-0">
                                 <span className="flex items-center gap-1.5 text-sm font-medium">
                                   <span className="truncate">{e.description}</span>
+                                  {threads?.threads[e.id]?.commentCount ? (
+                                    <span
+                                      className="inline-flex shrink-0 items-center gap-0.5 text-xs font-normal text-slate"
+                                      aria-label={`${threads.threads[e.id]!.commentCount} messages`}
+                                    >
+                                      <MessageCircle className="size-3.5" aria-hidden />
+                                      {threads.threads[e.id]!.commentCount}
+                                    </span>
+                                  ) : null}
                                   {e.recurringId ? (
                                     <Repeat
                                       className="size-3.5 shrink-0 text-slate"
@@ -167,6 +188,13 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                                     />
                                   ) : null}
                                 </span>
+                                {threads?.threads[e.id]?.openRequests.length ? (
+                                  <span className="flex items-center gap-1 truncate text-xs text-debit">
+                                    <UserMinus className="size-3.5 shrink-0" aria-hidden />
+                                    {threads.threads[e.id]!.openRequests.map(name).join(", ")} asked
+                                    to be left out
+                                  </span>
+                                ) : null}
                                 <span className="block truncate text-xs text-slate">
                                   {name(e.payerId)} paid {money(e.totalCents, e.currency)}
                                   {e.original

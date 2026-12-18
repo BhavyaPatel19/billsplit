@@ -7,9 +7,11 @@ import {
   CommentThreadSchema,
   ExpenseDetailSchema,
   GroupDetailSchema,
+  GroupThreadsResponseSchema,
   InviteSchema,
   ParticipantSchema,
   SettlementSchema,
+  WaitingRequestsResponseSchema,
   type ExpenseInput,
 } from "@billsplit/contracts";
 import type { Email } from "../src/email.js";
@@ -344,5 +346,36 @@ describe("leave me out", () => {
     expect(ok.status).toBe(200);
     expect(owed(await detail(e.id))).toEqual({ [A]: 600, [B]: 600 });
     await newMail();
+  });
+});
+
+describe("summaries for lists", () => {
+  it("counts comments and lists open requests per expense", async () => {
+    const e = await addExpense(equal("Bread", [A, B, C], 600));
+    await api(`/api/groups/${groupId}/expenses/${e.id}/comments`, {
+      cookie: bo,
+      body: { body: "Sourdough?" },
+    });
+    await ask(e.id, cy);
+    const res = await api(`/api/groups/${groupId}/threads`, { cookie: dee });
+    expect(res.status).toBe(200);
+    const { threads } = GroupThreadsResponseSchema.parse(await res.json());
+    expect(threads[e.id]).toEqual({ commentCount: 1, openRequests: [C] });
+    expect((await api(`/api/groups/${groupId}/threads`, { cookie: outsider })).status).toBe(404);
+    await newMail();
+  });
+
+  it("tells payers and owners which requests are waiting for them", async () => {
+    const waiting = async (cookie: string) =>
+      WaitingRequestsResponseSchema.parse(
+        await (await api("/api/me/waiting-requests", { cookie })).json(),
+      ).requests;
+
+    const forAna = await waiting(ana);
+    expect(forAna.some((w) => w.description === "Bread" && w.requesterName === "Cy")).toBe(true);
+    expect(forAna.every((w) => w.groupName === "Lorenzo")).toBe(true);
+    // Dee pays for nothing and doesn't own the group.
+    expect(await waiting(dee)).toEqual([]);
+    expect(await waiting(outsider)).toEqual([]);
   });
 });

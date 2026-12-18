@@ -74,3 +74,8 @@ export function buildOverview(
   );
   return { positions, totals, settledCount: raw.filter((r) => r.known && r.netCents === 0).length };
 }
+
+/** "1 request is waiting for you", "3 requests are waiting for you". */
+export function waitingTitle(count: number): string {
+  return count === 1 ? "1 request is waiting for you" : `${count} requests are waiting for you`;
+}
