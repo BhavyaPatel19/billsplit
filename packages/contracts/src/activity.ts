@@ -9,6 +9,11 @@ const ExpenseFacts = z.object({
   /** Set when a recurring schedule posted it rather than a person. */
   recurringId: z.uuid().optional(),
 });
+/** A "leave me out" request about one expense, and who it was for. */
+const ExclusionFacts = z.object({
+  description: z.string(),
+  requesterId: z.uuid(),
+});
 const PaymentFacts = z.object({
   fromId: z.uuid(),
   toId: z.uuid(),
@@ -23,6 +28,13 @@ export const ActivityPayloadSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("expense.deleted"), data: ExpenseFacts }),
   z.object({ kind: z.literal("payment.recorded"), data: PaymentFacts }),
   z.object({ kind: z.literal("payment.removed"), data: PaymentFacts }),
+  z.object({
+    kind: z.literal("comment.posted"),
+    data: z.object({ on: z.enum(["expense", "payment"]), description: z.string() }),
+  }),
+  z.object({ kind: z.literal("exclusion.requested"), data: ExclusionFacts }),
+  z.object({ kind: z.literal("exclusion.approved"), data: ExclusionFacts }),
+  z.object({ kind: z.literal("exclusion.declined"), data: ExclusionFacts }),
   z.object({ kind: z.literal("member.joined"), data: z.object({ displayName: z.string() }) }),
   z.object({
     kind: z.literal("member.merged"),

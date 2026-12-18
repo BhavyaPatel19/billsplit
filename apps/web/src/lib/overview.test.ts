@@ -1,6 +1,6 @@
 import type { BalancesResponse, GroupSummary } from "@billsplit/contracts";
 import { describe, expect, it } from "vitest";
-import { buildOverview } from "./overview";
+import { buildOverview, waitingTitle } from "./overview";
 
 const ME = "00000000-0000-4000-8000-000000000001";
 const THEM = "00000000-0000-4000-8000-000000000002";
@@ -69,5 +69,12 @@ describe("buildOverview", () => {
     expect(o.positions[0]).toMatchObject({ netCents: 0, known: false });
     expect(o.totals).toEqual([]);
     expect(o.settledCount).toBe(0);
+  });
+});
+
+describe("waitingTitle", () => {
+  it("agrees with the count", () => {
+    expect(waitingTitle(1)).toBe("1 request is waiting for you");
+    expect(waitingTitle(2)).toBe("2 requests are waiting for you");
   });
 });

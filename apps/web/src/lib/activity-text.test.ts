@@ -15,6 +15,46 @@ describe("describeActivity", () => {
         {
           ...base,
           actorId: B,
+          kind: "comment.posted",
+          data: { on: "expense", description: "Dinner" },
+        },
+        "Bo commented on Dinner",
+      ],
+      [
+        { ...base, actorId: A, kind: "comment.posted", data: { on: "payment", description: "" } },
+        "You commented on a payment",
+      ],
+      [
+        {
+          ...base,
+          actorId: A,
+          kind: "exclusion.requested",
+          data: { description: "Olive oil Target", requesterId: A },
+        },
+        "You asked to be left out of Olive oil Target",
+      ],
+      [
+        {
+          ...base,
+          actorId: B,
+          kind: "exclusion.approved",
+          data: { description: "Olive oil Target", requesterId: A },
+        },
+        "Bo took You off Olive oil Target",
+      ],
+      [
+        {
+          ...base,
+          actorId: B,
+          kind: "exclusion.declined",
+          data: { description: "Olive oil Target", requesterId: A },
+        },
+        "Bo kept You on Olive oil Target",
+      ],
+      [
+        {
+          ...base,
+          actorId: B,
           kind: "expense.added",
           data: { description: "Dinner", totalCents: 3000, currency: "USD", payerId: B },
         },

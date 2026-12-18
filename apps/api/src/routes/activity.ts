@@ -45,7 +45,12 @@ function resolvePayload(p: ActivityPayload, r: ParticipantResolver): ActivityPay
       };
     case "member.merged":
       return { ...p, data: { ...p.data, intoId: r.resolve(p.data.intoId) } };
+    case "exclusion.requested":
+    case "exclusion.approved":
+    case "exclusion.declined":
+      return { ...p, data: { ...p.data, requesterId: r.resolve(p.data.requesterId) } };
     case "member.joined":
+    case "comment.posted":
       return p;
   }
 }

@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExpenseDetailSchema, GroupDetailSchema } from "@billsplit/contracts";
+import { CommentThreadSchema, ExpenseDetailSchema, GroupDetailSchema } from "@billsplit/contracts";
 import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { SplitRibbon } from "@/components/ui/split-ribbon";
 import { describeRate } from "@/lib/fx";
@@ -11,6 +11,7 @@ import { seriesBg } from "@/lib/palette";
 import { serverApi } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 import { DeleteExpenseButton } from "./delete-button";
+import { ExpenseThread } from "./expense-thread";
 
 export const metadata = { title: "Expense · BillSplit" };
 
@@ -59,11 +60,12 @@ export default async function ExpensePage({
   params: Promise<{ id: string; expenseId: string }>;
 }) {
   const { id, expenseId } = await params;
-  const [group, expense] = await Promise.all([
+  const [group, expense, thread] = await Promise.all([
     serverApi(`/groups/${id}`, GroupDetailSchema),
     serverApi(`/groups/${id}/expenses/${expenseId}`, ExpenseDetailSchema),
+    serverApi(`/groups/${id}/expenses/${expenseId}/comments`, CommentThreadSchema),
   ]);
-  if (!group || !expense) notFound();
+  if (!group || !expense || !thread) notFound();
 
   const name = (pid: string) => {
     const p = group.participants.find((x) => x.id === pid);
@@ -84,6 +86,10 @@ export default async function ExpensePage({
   const myNet = mine ? mine.paidCents - mine.owedCents : 0;
   const order = new Map(group.participants.map((p, i) => [p.id, i]));
   const shares = [...expense.shares].sort((a, b) => b.owedCents - a.owedCents);
+  const names = Object.fromEntries(group.participants.map((p) => [p.id, name(p.id)]));
+  const pending = thread.comments.filter(
+    (c) => c.kind === "exclusion_request" && c.status === "open" && c.authorId,
+  );
 
   return (
     <div className="flex flex-col gap-8">
@@ -151,6 +157,14 @@ export default async function ExpensePage({
               Paid by {name(expense.payerId)}
             </span>
           </div>
+          {pending.map((c) => (
+            <p
+              key={c.id}
+              className="mt-4 rotate-2 rounded-sm border border-dashed border-debit/60 px-3 py-1.5 text-center text-xs text-debit"
+            >
+              {name(c.authorId!)} asked to be left out
+            </p>
+          ))}
         </article>
 
         <section className="flex flex-col gap-8">
@@ -217,6 +231,15 @@ export default async function ExpensePage({
               {expense.currency} amounts.
             </p>
           ) : null}
+
+          <ExpenseThread
+            groupId={group.id}
+            expenseId={expense.id}
+            thread={thread}
+            names={names}
+            me={me}
+            onTheBill={(mine?.owedCents ?? 0) > 0}
+          />
 
           <div className="border-t border-line pt-6">
             <DeleteExpenseButton groupId={group.id} expenseId={expense.id} />
