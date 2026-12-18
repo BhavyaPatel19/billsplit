@@ -2,7 +2,7 @@ import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testconta
 import { createDb, runMigrations, type DbHandle } from "@billsplit/db";
 import { InMemoryReceiptStorage } from "@billsplit/storage";
 import pino from "pino";
-import { createApp, type App } from "../src/app.js";
+import { createApp, type App, type AppDeps } from "../src/app.js";
 import { createAuth } from "../src/auth.js";
 import { InMemoryMailer } from "../src/email.js";
 import { InMemoryReceiptJobs } from "../src/jobs.js";
@@ -13,6 +13,8 @@ import { RecurringPoster } from "../src/recurring.js";
 
 export interface TestContext {
   app: App;
+  /** What `app` was built from, to build a variant (e.g. another assistant) on the same DB. */
+  deps: AppDeps;
   env: Env;
   mailer: InMemoryMailer;
   storage: InMemoryReceiptStorage;
@@ -43,6 +45,7 @@ export async function startTestContext(overrides: NodeJS.ProcessEnv = {}): Promi
     EMAIL_TRANSPORT: "log",
     REMINDERS_ENABLED: "false",
     RECURRING_ENABLED: "false",
+    ASSISTANT_PROVIDER: "fixture",
     ...overrides,
   });
   const logger = pino({ enabled: false });
@@ -55,10 +58,12 @@ export async function startTestContext(overrides: NodeJS.ProcessEnv = {}): Promi
   const recurring = new RecurringPoster(db.db, notifier, logger);
   const fxProvider = new FixtureFxProvider();
   const fx = new FxRates(db.db, fxProvider, logger);
-  const app = createApp({ env, logger, db: db.db, auth, storage, jobs, notifier, recurring, fx });
+  const deps: AppDeps = { env, logger, db: db.db, auth, storage, jobs, notifier, recurring, fx };
+  const app = createApp(deps);
 
   return {
     app,
+    deps,
     env,
     mailer,
     storage,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CentsSchema, TransferSchema } from "./expenses.js";
+import { CentsSchema, ExpenseCategorySchema, TransferSchema } from "./expenses.js";
 
 export const ReportQuerySchema = z
   .object({
@@ -40,6 +40,7 @@ export const ReportSchema = z.object({
       id: z.uuid(),
       spentOn: z.iso.date(),
       description: z.string(),
+      category: ExpenseCategorySchema,
       payerId: z.uuid(),
       totalCents: CentsSchema,
       /** Participant id -> share owed. */
