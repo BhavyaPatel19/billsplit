@@ -1,6 +1,7 @@
 "use client";
 
 import { CommentSchema, type Comment, type CommentThread } from "@billsplit/contracts";
+import { z } from "zod";
 import { MessageCircle, UserMinus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -80,6 +81,10 @@ export function ExpenseThread({
         setAsking(false);
       },
     );
+  const withdraw = (c: Comment) =>
+    run(`withdraw-${c.id}`, () =>
+      api(`${base}/exclusion-requests/${c.id}`, z.undefined(), { method: "DELETE" }),
+    );
   const answer = (c: Comment, verb: "approve" | "decline") =>
     run(`${verb}-${c.id}`, () =>
       api(`${base}/exclusion-requests/${c.id}/${verb}`, CommentSchema, { body: {} }),
@@ -134,6 +139,19 @@ export function ExpenseThread({
                     {STATUS_TEXT[c.status]}
                     {c.resolvedById ? ` by ${name(c.resolvedById)}` : ""}
                   </p>
+                ) : null}
+                {request && c.status === "open" && c.authorId === me && !thread.canResolve ? (
+                  <div className="mt-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      loading={busy === `withdraw-${c.id}`}
+                      disabled={busy !== null}
+                      onClick={() => withdraw(c)}
+                    >
+                      Never mind, keep me on
+                    </Button>
+                  </div>
                 ) : null}
                 {request && c.status === "open" && thread.canResolve ? (
                   <div className="mt-2 flex flex-wrap gap-2">

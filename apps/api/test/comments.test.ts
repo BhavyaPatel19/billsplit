@@ -349,6 +349,28 @@ describe("leave me out", () => {
   });
 });
 
+describe("withdrawing", () => {
+  it("lets only the asker withdraw, and only while open", async () => {
+    const e = await addExpense(equal("Butter", [A, B, C], 450));
+    const req = CommentSchema.parse(await (await ask(e.id, bo)).json());
+    const path = `/api/groups/${groupId}/expenses/${e.id}/exclusion-requests/${req.id}`;
+    expect((await api(path, { method: "DELETE", cookie: cy })).status).toBe(403);
+    expect((await api(path, { method: "DELETE", cookie: bo })).status).toBe(204);
+    expect((await api(path, { method: "DELETE", cookie: bo })).status).toBe(404);
+    const thread = CommentThreadSchema.parse(
+      await (await api(`/api/groups/${groupId}/expenses/${e.id}/comments`, { cookie: bo })).json(),
+    );
+    expect(thread.comments).toEqual([]);
+
+    // Once answered it stays on the record.
+    const again = CommentSchema.parse(await (await ask(e.id, bo)).json());
+    await answer(e.id, again.id, "decline");
+    const answered = `/api/groups/${groupId}/expenses/${e.id}/exclusion-requests/${again.id}`;
+    expect((await api(answered, { method: "DELETE", cookie: bo })).status).toBe(409);
+    await newMail();
+  });
+});
+
 describe("summaries for lists", () => {
   it("counts comments and lists open requests per expense", async () => {
     const e = await addExpense(equal("Bread", [A, B, C], 600));

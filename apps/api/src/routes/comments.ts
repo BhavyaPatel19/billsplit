@@ -430,6 +430,43 @@ export function commentRoutes(db: Db, notifier: Notifier) {
     answer("declined"),
   );
 
+  router.delete(
+    "/groups/:id/expenses/:expenseId/exclusion-requests/:requestId",
+    describeRoute({
+      tags: ["comments"],
+      summary: "Withdraw your own open request",
+      description: "Only the person who asked, and only while it is open (409 once answered).",
+      responses: { 204: { description: "Withdrawn" } },
+    }),
+    async (c) => {
+      const m = await requireMembership(db, c.get("session")!.user.id, c.req.param("id"));
+      const row = await expenseIn(m.group.id, c.req.param("expenseId"));
+      const requestId = c.req.param("requestId");
+      if (!isUuid(requestId)) throw notFound("Request not found");
+      const r = await ParticipantResolver.forGroup(db, m.group.id);
+      await db.transaction(async (tx) => {
+        const [request] = await tx
+          .select()
+          .from(schema.expenseComments)
+          .where(
+            and(
+              eq(schema.expenseComments.id, requestId),
+              eq(schema.expenseComments.expenseId, row.expense.id),
+              eq(schema.expenseComments.kind, "exclusion_request"),
+            ),
+          )
+          .for("update");
+        if (!request) throw notFound("Request not found");
+        if (!request.authorParticipantId || r.resolve(request.authorParticipantId) !== m.me.id) {
+          throw forbidden("Only the person who asked can withdraw it");
+        }
+        if (request.status !== "open") throw conflict(`This request was already ${request.status}`);
+        await tx.delete(schema.expenseComments).where(eq(schema.expenseComments.id, requestId));
+      });
+      return c.body(null, 204);
+    },
+  );
+
   // ---- summaries for lists -----------------------------------------------------------------
 
   router.get(
