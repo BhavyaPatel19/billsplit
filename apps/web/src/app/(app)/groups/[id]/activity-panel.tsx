@@ -9,6 +9,7 @@ import {
   type GroupDetail,
 } from "@billsplit/contracts";
 import { Button } from "@/components/ui/button";
+import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { api, ApiClientError } from "@/lib/api-client";
 import { describeActivity, timeAgo } from "@/lib/activity-text";
 import { cn } from "@/lib/utils";
@@ -56,14 +57,19 @@ export function ActivityPanel({
       ) : (
         <ol className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface dark:bg-ink">
           {items.map((a) => (
-            <li key={a.id} className="flex items-start gap-3 px-4 py-3">
-              <ActivityIcon
-                className={cn(
-                  "mt-0.5 size-4 shrink-0",
-                  a.involvesMe ? "text-credit" : "text-slate",
-                )}
-                aria-hidden
-              />
+            <li key={a.id} className="flex items-center gap-3 px-4 py-3">
+              {a.kind === "expense.added" ||
+              a.kind === "expense.edited" ||
+              a.kind === "expense.deleted" ? (
+                <ExpenseIcon description={a.data.description} />
+              ) : (
+                <span className="inline-flex size-8 shrink-0 items-center justify-center">
+                  <ActivityIcon
+                    className={cn("size-4", a.involvesMe ? "text-credit" : "text-slate")}
+                    aria-hidden
+                  />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <p className={cn("text-sm", a.involvesMe && "font-medium")}>
                   {describeActivity(a, name)}

@@ -1,8 +1,9 @@
-import { ArrowLeft, Receipt, ScanLine, Search } from "lucide-react";
+import { ArrowLeft, ScanLine, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GroupDetailSchema, SearchResponseSchema } from "@billsplit/contracts";
 import { Card } from "@/components/ui/card";
+import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { CATEGORY_LABELS, isIsoDate } from "@/lib/insights";
 import { money } from "@/lib/money";
 import { serverApi } from "@/lib/server-api";
@@ -117,13 +118,11 @@ export default async function SearchPage({
                   <li key={e.id}>
                     <Link
                       href={`/groups/${group.id}/expenses/${e.id}`}
-                      className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-paper"
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-paper"
                     >
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 text-sm font-medium">
-                          <Receipt className="size-3.5 shrink-0 text-slate" aria-hidden />
-                          <span className="truncate">{e.description}</span>
-                        </p>
+                      <ExpenseIcon description={e.description} category={e.category} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{e.description}</p>
                         <p className="text-xs text-slate">
                           {e.spentOn} · {CATEGORY_LABELS[e.category]} · {name(e.payerId)} paid
                         </p>

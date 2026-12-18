@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExpenseDetailSchema, GroupDetailSchema } from "@billsplit/contracts";
+import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { SplitRibbon } from "@/components/ui/split-ribbon";
 import { describeRate } from "@/lib/fx";
 import { CATEGORY_LABELS } from "@/lib/insights";
@@ -101,6 +102,12 @@ export default async function ExpensePage({
         >
           <header className="flex flex-col items-center gap-1 border-b border-dashed border-ink/25 pb-5 text-center">
             <span className="text-[11px] uppercase tracking-[0.2em] text-slate">{group.name}</span>
+            <ExpenseIcon
+              description={expense.description}
+              category={expense.category}
+              size="lg"
+              className="my-2"
+            />
             <h1 className="font-sans text-2xl font-semibold tracking-tight">
               {expense.description}
             </h1>

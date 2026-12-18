@@ -12,6 +12,7 @@ import {
   RecurringListResponseSchema,
 } from "@billsplit/contracts";
 import { Button } from "@/components/ui/button";
+import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { fetchMeta } from "@/lib/api";
 import { byMonth, myNet } from "@/lib/ledger";
 import { money } from "@/lib/money";
@@ -146,7 +147,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                           <li key={e.id}>
                             <Link
                               href={`/groups/${group.id}/expenses/${e.id}`}
-                              className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt"
+                              className="grid grid-cols-[3rem_auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt"
                             >
                               <span className="text-xs leading-tight text-slate">
                                 {new Date(`${e.spentOn}T00:00:00Z`).toLocaleDateString("en-US", {
@@ -155,6 +156,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                                   timeZone: "UTC",
                                 })}
                               </span>
+                              <ExpenseIcon description={e.description} category={e.category} />
                               <span className="min-w-0">
                                 <span className="flex items-center gap-1.5 text-sm font-medium">
                                   <span className="truncate">{e.description}</span>
