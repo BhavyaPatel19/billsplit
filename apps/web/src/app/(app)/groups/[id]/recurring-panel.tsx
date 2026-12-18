@@ -18,9 +18,9 @@ import { describeCadence, formatDate } from "@/lib/recurring";
 import { cn } from "@/lib/utils";
 
 const STATUS_STYLE: Record<RecurringExpense["status"], string> = {
-  active: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200",
+  active: "bg-credit-soft text-credit",
   paused: "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200",
-  ended: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+  ended: "bg-line/60 text-slate dark:text-slate",
 };
 
 type Action = "pause" | "resume" | "skip" | "stop";
@@ -78,19 +78,19 @@ export function RecurringPanel({
         <h2 className="text-lg font-semibold">Recurring</h2>
         <Link
           href={`/groups/${group.id}/expenses/new`}
-          className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline"
         >
           <Plus className="size-4" aria-hidden /> Add a repeating bill
         </Link>
       </div>
       {error ? <Alert tone="error">{error}</Alert> : null}
       {items.length === 0 ? (
-        <Card className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-          <CalendarClock className="size-5 shrink-0 text-zinc-400" aria-hidden />
+        <Card className="flex items-center gap-3 text-sm text-slate">
+          <CalendarClock className="size-5 shrink-0 text-slate" aria-hidden />
           Rent, Wi-Fi or utilities? Add an expense and pick a Repeat option, and it posts itself.
         </Card>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface dark:bg-ink">
           {items.map((r) => {
             const canManage = isOwner || r.createdById === meId;
             const isBusy = (a: Action) => busy === `${r.id}:${a}`;
@@ -109,11 +109,11 @@ export function RecurringPanel({
                         {r.status}
                       </span>
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-slate">
                       {money(r.totalCents, r.currency)} · {describeCadence(r)}
                       {r.endOn ? ` until ${formatDate(r.endOn)}` : ""}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-slate">
                       {r.nextOn && r.status === "active"
                         ? `Next: ${formatDate(r.nextOn)}`
                         : r.status === "ended"
@@ -184,7 +184,7 @@ export function RecurringPanel({
                   </p>
                 ) : null}
                 {confirmStop === r.id ? (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-slate">
                     Expenses it already posted stay in the group.
                   </p>
                 ) : null}

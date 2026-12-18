@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Alert } from "@/components/ui/alert";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { CardDescription, CardTitle } from "@/components/ui/card";
 import { ResendButton } from "./resend-button";
 
 export const metadata = { title: "Verify your email · BillSplit" };
@@ -17,9 +17,11 @@ export default async function VerifyEmailPage({
 }) {
   const { email, error } = await searchParams;
   return (
-    <Card className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <CardTitle>Check your inbox</CardTitle>
+        <CardTitle className="text-4xl font-semibold tracking-[-0.03em]">
+          Check your inbox
+        </CardTitle>
         <CardDescription>
           {email ? (
             <>
@@ -33,15 +35,12 @@ export default async function VerifyEmailPage({
       </div>
       {error ? <Alert tone="error">{ERRORS[error] ?? "Verification failed."}</Alert> : null}
       {email ? <ResendButton email={email} /> : null}
-      <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-center text-sm text-slate">
         Verified already?{" "}
-        <Link
-          href="/login"
-          className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
-        >
+        <Link href="/login" className="font-medium text-cobalt hover:underline">
           Sign in
         </Link>
       </p>
-    </Card>
+    </div>
   );
 }

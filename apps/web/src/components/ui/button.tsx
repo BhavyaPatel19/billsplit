@@ -7,12 +7,10 @@ type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-600 disabled:bg-emerald-600/60",
-  secondary:
-    "border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 focus-visible:ring-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:hover:bg-zinc-800",
-  ghost:
-    "text-zinc-700 hover:bg-zinc-100 focus-visible:ring-zinc-400 dark:text-zinc-300 dark:hover:bg-zinc-800",
-  danger: "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600",
+    "bg-cobalt text-white hover:bg-cobalt/90 focus-visible:ring-cobalt disabled:bg-cobalt/60 dark:text-paper",
+  secondary: "border border-line bg-surface text-ink hover:bg-paper focus-visible:ring-cobalt",
+  ghost: "text-slate hover:bg-line/60 hover:text-ink focus-visible:ring-cobalt",
+  danger: "bg-debit text-white hover:bg-debit/90 focus-visible:ring-debit dark:text-paper",
 };
 
 const sizes: Record<Size, string> = {
@@ -39,7 +37,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 dark:focus-visible:ring-offset-zinc-950",
+        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:ring-offset-paper",
         variants[variant],
         sizes[size],
         className,

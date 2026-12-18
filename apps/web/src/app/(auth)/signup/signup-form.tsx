@@ -67,10 +67,10 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
       </Button>
       {googleEnabled ? (
         <>
-          <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-zinc-400">
-            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+          <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-slate">
+            <span className="h-px flex-1 bg-line" />
             or
-            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+            <span className="h-px flex-1 bg-line" />
           </div>
           <GoogleButton />
         </>

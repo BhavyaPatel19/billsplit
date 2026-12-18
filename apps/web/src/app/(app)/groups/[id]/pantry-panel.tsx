@@ -14,7 +14,7 @@ import { money } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:border-zinc-700 dark:bg-zinc-900";
+  "h-9 w-full rounded-md border border-line bg-surface px-2 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25 dark:bg-ink";
 
 type Line = { key: number; name: string; amount: string };
 let lineKey = 0;
@@ -195,7 +195,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
               Stock it (you paid)
             </Button>
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-slate">
             Scanned a receipt? Open it and choose &ldquo;Stock the pantry&rdquo; to bring in its
             lines, tax and discounts.
           </p>
@@ -203,8 +203,8 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
       ) : null}
 
       {open.length === 0 && !adding ? (
-        <Card className="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400">
-          <Package className="size-5 shrink-0 text-zinc-400" aria-hidden />
+        <Card className="flex items-center gap-3 text-sm text-slate">
+          <Package className="size-5 shrink-0 text-slate" aria-hidden />
           Bulk shop? Stock the pantry, tap what you use, and settle when it runs out.
         </Card>
       ) : null}
@@ -214,7 +214,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-sm font-medium">{run.description}</p>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-slate">
                 {name(run.payerId)} paid {money(run.totalCents, run.currency)} · {run.boughtOn}
               </p>
             </div>
@@ -235,7 +235,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
               </div>
             ) : null}
           </div>
-          <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
+          <ul className="flex flex-col divide-y divide-line">
             {run.items.map((item) => {
               const mine = item.uses.find((u) => u.participantId === me)?.units ?? 0;
               const others = item.uses.filter((u) => u.participantId !== me);
@@ -244,7 +244,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
                 <li key={item.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm">{item.name}</p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-slate">
                       {money(item.amountCents, run.currency)}
                       {others.length
                         ? ` · ${others.map((u) => `${name(u.participantId)} ${u.units}`).join(", ")}`
@@ -264,7 +264,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
                     <span
                       className={cn(
                         "w-6 text-center font-mono text-sm tabular-nums",
-                        mine === 0 && "text-zinc-400",
+                        mine === 0 && "text-slate",
                       )}
                       aria-label="Units you used"
                     >
@@ -284,7 +284,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
               );
             })}
           </ul>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-slate">
             Tap once per unit (2 of the 6 cartons = tap twice). Items nobody taps are shared by
             everyone who used something.
           </p>
@@ -292,14 +292,14 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
       ))}
 
       {settled.length > 0 ? (
-        <ul className="flex flex-col gap-1 text-xs text-zinc-500">
+        <ul className="flex flex-col gap-1 text-xs text-slate">
           {settled.map((run) => (
             <li key={run.id}>
               {run.description} settled ·{" "}
               {run.expenseId ? (
                 <Link
                   href={`/groups/${group.id}/expenses/${run.expenseId}`}
-                  className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                  className="font-medium text-cobalt hover:underline"
                 >
                   see the split
                 </Link>

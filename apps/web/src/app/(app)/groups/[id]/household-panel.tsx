@@ -17,7 +17,7 @@ import { api, ApiClientError } from "@/lib/api-client";
 import { formatDate } from "@/lib/recurring";
 
 const inputClass =
-  "h-9 w-full rounded-md border border-zinc-300 bg-white px-2 text-sm shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 disabled:bg-zinc-50 disabled:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:disabled:bg-zinc-950";
+  "h-9 w-full rounded-md border border-line bg-surface px-2 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25 disabled:bg-paper disabled:text-slate dark:bg-ink";
 
 type RowDraft = { roomWeight: string; movedInOn: string; movedOutOn: string };
 const toDraft = (r: HouseholdResident): RowDraft => ({
@@ -144,10 +144,10 @@ export function HouseholdPanel({
   return (
     <Card id="household" className="flex scroll-mt-6 flex-col gap-4">
       <div className="flex items-center gap-2">
-        <Home className="size-4 text-zinc-500" aria-hidden />
+        <Home className="size-4 text-slate" aria-hidden />
         <h2 className="font-medium">Household</h2>
       </div>
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-slate">
         For rent and utilities split &ldquo;by household&rdquo;. Room weight can be square feet or a
         simple number (1.2 for the room with the bathroom). Leave the dates empty for anyone there
         the whole time.
@@ -174,7 +174,7 @@ export function HouseholdPanel({
                 ) : null}
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <label className="flex flex-col gap-0.5 text-[11px] text-zinc-500">
+                <label className="flex flex-col gap-0.5 text-[11px] text-slate">
                   Room weight
                   <input
                     inputMode="decimal"
@@ -184,7 +184,7 @@ export function HouseholdPanel({
                     onChange={(e) => setDraft(r.participantId, { roomWeight: e.target.value })}
                   />
                 </label>
-                <label className="flex flex-col gap-0.5 text-[11px] text-zinc-500">
+                <label className="flex flex-col gap-0.5 text-[11px] text-slate">
                   Moved in
                   <input
                     type="date"
@@ -194,7 +194,7 @@ export function HouseholdPanel({
                     onChange={(e) => setDraft(r.participantId, { movedInOn: e.target.value })}
                   />
                 </label>
-                <label className="flex flex-col gap-0.5 text-[11px] text-zinc-500">
+                <label className="flex flex-col gap-0.5 text-[11px] text-slate">
                   Moved out
                   <input
                     type="date"
@@ -211,8 +211,8 @@ export function HouseholdPanel({
         })}
       </ul>
 
-      <div className="flex flex-col gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-        <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-zinc-500">
+      <div className="flex flex-col gap-2 border-t border-line pt-3">
+        <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate">
           <Plane className="size-3.5" aria-hidden /> Trips (come off utilities, not rent)
         </h3>
         {away.length > 0 ? (
@@ -221,7 +221,7 @@ export function HouseholdPanel({
               <li key={a.id} className="flex items-center justify-between gap-2">
                 <span>
                   {name(a.participantId)}: {formatDate(a.from)} – {formatDate(a.to)}
-                  {a.note ? <span className="text-zinc-500"> · {a.note}</span> : null}
+                  {a.note ? <span className="text-slate"> · {a.note}</span> : null}
                 </span>
                 {canEdit(a.participantId) ? (
                   <Button
@@ -238,7 +238,7 @@ export function HouseholdPanel({
             ))}
           </ul>
         ) : (
-          <p className="text-xs text-zinc-500">No trips yet.</p>
+          <p className="text-xs text-slate">No trips yet.</p>
         )}
         <div className="grid grid-cols-2 gap-2">
           {isOwner ? (

@@ -6,15 +6,15 @@ type Tone = "error" | "success" | "info";
 
 const tones: Record<Tone, { box: string; Icon: typeof Info }> = {
   error: {
-    box: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200",
+    box: "border-debit/30 bg-debit-soft text-debit",
     Icon: AlertCircle,
   },
   success: {
-    box: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200",
+    box: "border-credit/30 bg-credit-soft text-credit",
     Icon: CheckCircle2,
   },
   info: {
-    box: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200",
+    box: "border-cobalt/25 bg-cobalt/10 text-ink",
     Icon: Info,
   },
 };

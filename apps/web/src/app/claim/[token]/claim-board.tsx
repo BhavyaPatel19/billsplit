@@ -223,9 +223,8 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
     <>
       <Card className="flex flex-col gap-4">
         {heading}
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Tapping as{" "}
-          <span className="font-medium text-zinc-900 dark:text-zinc-50">{names.get(me)}</span>.{" "}
+        <p className="text-sm text-slate">
+          Tapping as <span className="font-medium text-ink">{names.get(me)}</span>.{" "}
           <button
             type="button"
             className="underline underline-offset-2"
@@ -245,9 +244,7 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
                 key={item.index}
                 className={cn(
                   "rounded-lg border transition-colors",
-                  my
-                    ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/30"
-                    : "border-zinc-200 dark:border-zinc-800",
+                  my ? "border-credit bg-credit-soft" : "border-line",
                 )}
               >
                 <button
@@ -260,9 +257,7 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
                     aria-hidden
                     className={cn(
                       "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
-                      my
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : "border-zinc-300 dark:border-zinc-700",
+                      my ? "border-credit bg-credit text-white" : "border-line",
                     )}
                   >
                     {my ? <Check className="size-3.5" /> : null}
@@ -272,7 +267,7 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
                       {item.quantity !== 1 ? `${item.quantity} × ` : ""}
                       {item.description}
                     </span>
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-slate">
                       {others.length > 0
                         ? `Also: ${others
                             .map(
@@ -293,17 +288,14 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
                 </button>
                 {my ? (
                   <div className="flex items-center gap-2 px-3 pb-3 pl-11 text-sm">
-                    <label
-                      htmlFor={`portion-${item.index}`}
-                      className="text-zinc-600 dark:text-zinc-400"
-                    >
+                    <label htmlFor={`portion-${item.index}`} className="text-slate">
                       I had
                     </label>
                     <select
                       id={`portion-${item.index}`}
                       value={my.percent === null ? "equal" : String(my.percent)}
                       onChange={(e) => setPortion(item.index, e.target.value)}
-                      className="h-8 rounded-md border border-zinc-300 bg-white px-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                      className="h-8 rounded-md border border-line bg-surface px-2 text-sm dark:bg-ink"
                     >
                       {PORTIONS.map((p) => (
                         <option key={p.value} value={p.value}>
@@ -325,12 +317,12 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
 
       <Card className="sticky bottom-4 flex flex-col gap-1 shadow-md" aria-live="polite">
         <div className="flex items-baseline justify-between">
-          <span className="text-sm text-zinc-600 dark:text-zinc-400">Your share, about</span>
+          <span className="text-sm text-slate">Your share, about</span>
           <span className="text-xl font-semibold tabular-nums">
             {money(share.totalCents, page.currency)}
           </span>
         </div>
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-slate">
           {money(share.itemsCents, page.currency)} in items
           {share.extrasCents !== 0
             ? ` + ${money(share.extrasCents, page.currency)} tax, tip and fees`
@@ -403,11 +395,9 @@ function WhoAreYou({
           </Button>
         </form>
       ) : (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Not listed? Ask whoever sent the link to add you.
-        </p>
+        <p className="text-sm text-slate">Not listed? Ask whoever sent the link to add you.</p>
       )}
-      <p className="text-xs text-zinc-500">
+      <p className="text-xs text-slate">
         Have an account in this group? Sign in and claim from the receipt there instead.
       </p>
     </div>

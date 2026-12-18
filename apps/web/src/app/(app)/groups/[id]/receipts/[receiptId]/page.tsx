@@ -36,14 +36,14 @@ export default async function ReviewReceiptPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/groups/${group.id}`}
-          className="inline-flex items-center gap-1 text-sm text-zinc-600 hover:underline dark:text-zinc-400"
+          className="inline-flex items-center gap-1 text-sm text-slate hover:underline dark:text-slate"
         >
           <ArrowLeft className="size-4" aria-hidden /> {group.name}
         </Link>
         {receipt.ocr ? (
           <Link
             href={`/groups/${group.id}/expenses/new?receiptId=${receipt.id}`}
-            className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+            className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline"
           >
             Split items <ArrowRight className="size-4" aria-hidden />
           </Link>
@@ -51,8 +51,8 @@ export default async function ReviewReceiptPage({
       </div>
 
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Review receipt</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <h1 className="text-4xl font-semibold tracking-[-0.03em]">Review receipt</h1>
+        <p className="mt-1 text-sm text-slate">
           Compare the extracted lines against your photo, fix any mismatches, then split the items.
         </p>
       </div>
@@ -66,9 +66,8 @@ export default async function ReviewReceiptPage({
         />
       ) : (
         <Card className="flex flex-col gap-4">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            This receipt is currently{" "}
-            <span className="font-medium text-zinc-900 dark:text-zinc-100">{receipt.status}</span>{" "}
+          <p className="text-sm text-slate">
+            This receipt is currently <span className="font-medium text-ink">{receipt.status}</span>{" "}
             and doesn&apos;t have extracted line items yet.
             {receipt.error ? ` (${receipt.error})` : ""}
           </p>
@@ -79,13 +78,13 @@ export default async function ReviewReceiptPage({
               <img
                 src={receipt.imageUrl}
                 alt="Uploaded receipt"
-                className="max-h-96 rounded-lg border border-zinc-200 object-contain dark:border-zinc-800"
+                className="max-h-96 rounded-lg border border-line object-contain"
               />
               <a
                 href={receipt.imageUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline"
               >
                 Open full image <ExternalLink className="size-3.5" aria-hidden />
               </a>

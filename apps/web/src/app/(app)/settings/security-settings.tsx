@@ -9,8 +9,7 @@ import { Card } from "@/components/ui/card";
 import { authClient, useSession } from "@/lib/auth-client";
 import { cleanTotpCode, groupSecret, parseTotpUri } from "@/lib/totp";
 
-const inputClass =
-  "h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+const inputClass = "h-10 rounded-md border border-line bg-surface px-3 text-sm dark:bg-ink";
 
 type Step =
   | { kind: "idle" }
@@ -84,15 +83,13 @@ function TwoFactorCard() {
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-medium">
-          <ShieldCheck className="size-4 text-zinc-400" aria-hidden /> Two-factor sign-in
+          <ShieldCheck className="size-4 text-slate" aria-hidden /> Two-factor sign-in
         </h2>
         {enabled ? (
-          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
-            On
-          </span>
+          <span className="rounded-full bg-credit-soft px-2 py-0.5 text-xs text-credit">On</span>
         ) : null}
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm text-slate">
         {enabled
           ? "Signing in with your password also asks for a code from your authenticator app."
           : "Ask for a code from an authenticator app (1Password, Google Authenticator, Authy…) after your password."}
@@ -208,11 +205,9 @@ function ScanStep({
       <p className="text-sm">Scan this with your authenticator app:</p>
       <QrCode value={uri} label="QR code for your authenticator app" />
       {parsed ? (
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-slate">
           Can&apos;t scan? Enter this key instead:{" "}
-          <code className="select-all font-mono text-zinc-800 dark:text-zinc-200">
-            {groupSecret(parsed.secret)}
-          </code>
+          <code className="select-all font-mono text-ink">{groupSecret(parsed.secret)}</code>
         </p>
       ) : null}
       <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -342,7 +337,7 @@ function PasskeysCard() {
     <Card className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-medium">
-          <KeyRound className="size-4 text-zinc-400" aria-hidden /> Passkeys
+          <KeyRound className="size-4 text-slate" aria-hidden /> Passkeys
         </h2>
         {supported ? (
           <Button size="sm" variant="secondary" loading={busy === "add"} onClick={add}>
@@ -350,19 +345,19 @@ function PasskeysCard() {
           </Button>
         ) : null}
       </div>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm text-slate">
         Sign in with Face ID, Touch ID, Windows Hello or a security key instead of a password.
       </p>
       {!supported ? (
-        <p className="text-sm text-zinc-500">This browser does not support passkeys.</p>
+        <p className="text-sm text-slate">This browser does not support passkeys.</p>
       ) : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {passkeys === null ? (
-        <p className="text-sm text-zinc-500">Loading…</p>
+        <p className="text-sm text-slate">Loading…</p>
       ) : passkeys.length === 0 ? (
-        <p className="text-sm text-zinc-500">No passkeys yet.</p>
+        <p className="text-sm text-slate">No passkeys yet.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
+        <ul className="flex flex-col divide-y divide-line">
           {passkeys.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
               {renaming?.id === p.id ? (
@@ -389,7 +384,7 @@ function PasskeysCard() {
                 <>
                   <span>
                     {p.name || "Passkey"}
-                    <span className="block text-xs text-zinc-500">
+                    <span className="block text-xs text-slate">
                       Added {new Date(p.createdAt).toLocaleDateString()}
                     </span>
                   </span>

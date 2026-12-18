@@ -1,9 +1,171 @@
 @import "tailwindcss";
 
+/*
+ * Ledger palette. Credit (money coming to you) and debit (money you owe) are the only two
+ * loud colours in the app; everything else stays in ink and slate so they read instantly.
+ */
 :root {
   color-scheme: light dark;
+  --paper: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #161b26;
+  --slate: #5b6476;
+  --line: #e3e6ec;
+  --credit: #12795a;
+  --credit-soft: #dcefe7;
+  --debit: #b42318;
+  --debit-soft: #f8e1de;
+  --cobalt: #3346d3;
+  /* Series colours for people and categories. Red and green stay reserved for owe/owed. */
+  --s1: #3346d3;
+  --s2: #e8871e;
+  --s3: #0e9aa7;
+  --s4: #8b5cf6;
+  --s5: #d6409f;
+  --s6: #5b6476;
+  --s7: #b08a00;
+  --s8: #2f8fd8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12151c;
+    --surface: #1a1e27;
+    --ink: #e9ecf2;
+    --slate: #9aa3b5;
+    --line: #2a303c;
+    --credit: #4cc497;
+    --credit-soft: #173a2f;
+    --debit: #f27a6e;
+    --debit-soft: #43201d;
+    --cobalt: #8b98ff;
+    --s1: #8b98ff;
+    --s2: #f2a14a;
+    --s3: #3cc3cf;
+    --s4: #a98bff;
+    --s5: #ef72bd;
+    --s6: #9aa3b5;
+    --s7: #d9b33a;
+    --s8: #6bb6f0;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-line: var(--line);
+  --color-credit: var(--credit);
+  --color-credit-soft: var(--credit-soft);
+  --color-debit: var(--debit);
+  --color-debit-soft: var(--debit-soft);
+  --color-cobalt: var(--cobalt);
+  --color-s1: var(--s1);
+  --color-s2: var(--s2);
+  --color-s3: var(--s3);
+  --color-s4: var(--s4);
+  --color-s5: var(--s5);
+  --color-s6: var(--s6);
+  --color-s7: var(--s7);
+  --color-s8: var(--s8);
+  --font-sans: var(--font-ledger), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  @apply min-h-screen bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-50;
+  @apply min-h-screen bg-paper text-ink antialiased;
+}
+
+/* A paper receipt: torn zigzag top and bottom edges. */
+.receipt {
+  --tooth: 10px;
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth)
+      51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51%
+      repeat-x;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth)
+      51% repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51%
+      repeat-x;
+}
+
+/*
+ * A ticket in two parts. The notches are cut with masks, so the photo behind the ticket shows
+ * through them; the dashed perforation sits on the stub's top edge.
+ */
+.ticket-top {
+  -webkit-mask:
+    radial-gradient(circle 14px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 14px at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.ticket-stub {
+  -webkit-mask:
+    radial-gradient(circle 14px at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 14px at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 14px at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+  background-image: linear-gradient(to right, var(--line) 55%, transparent 0);
+  background-size: 14px 2px;
+  background-repeat: repeat-x;
+  background-position: 0 0;
+}
+
+/*
+ * Landing page motion. One page-load moment (the headline rising line by line) and the photo
+ * reels drifting. Both stop for people who ask for reduced motion.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+
+.reel {
+  display: flex;
+  width: max-content;
+  animation: reel var(--reel-duration, 60s) linear infinite;
+}
+
+.reel-reverse {
+  animation-direction: reverse;
+}
+
+.reel-frame {
+  overflow: hidden;
+}
+
+.reel-frame:hover .reel,
+.reel-frame:focus-within .reel {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .reel {
+    animation: none;
+  }
+  .reel-frame {
+    overflow-x: auto;
+  }
 }

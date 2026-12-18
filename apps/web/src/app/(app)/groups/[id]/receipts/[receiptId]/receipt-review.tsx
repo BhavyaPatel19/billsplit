@@ -36,13 +36,13 @@ import { cn } from "@/lib/utils";
 import { ClaimSharePanel } from "./claim-share-panel";
 
 const inputClass =
-  "h-9 w-full rounded-md border border-zinc-300 bg-white px-2.5 text-sm shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:border-zinc-700 dark:bg-zinc-900";
+  "h-9 w-full rounded-md border border-line bg-surface px-2.5 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25 dark:bg-ink";
 
 const CONFIDENCE_STYLE: Record<OcrConfidence, { label: string; badge: string; row: string }> = {
   high: {
     label: "High confidence",
-    badge: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
-    row: "border-zinc-200 dark:border-zinc-800",
+    badge: "bg-credit-soft text-credit",
+    row: "border-line",
   },
   medium: {
     label: "Check line",
@@ -51,8 +51,8 @@ const CONFIDENCE_STYLE: Record<OcrConfidence, { label: string; badge: string; ro
   },
   low: {
     label: "Low confidence",
-    badge: "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300",
-    row: "border-red-300 bg-red-50/50 dark:border-red-800/80 dark:bg-red-950/20",
+    badge: "bg-debit-soft text-debit",
+    row: "border-debit/30 bg-debit-soft",
   },
 };
 
@@ -212,7 +212,7 @@ export function ReceiptReview({
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
                 currentReceipt.status === "ready"
-                  ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  ? "bg-credit-soft text-credit"
                   : "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
               )}
             >
@@ -228,7 +228,7 @@ export function ReceiptReview({
                 href={currentReceipt.imageUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline"
               >
                 Open full image <ExternalLink className="size-3.5" aria-hidden />
               </a>
@@ -241,17 +241,17 @@ export function ReceiptReview({
             <img
               src={currentReceipt.imageUrl}
               alt="Scanned receipt"
-              className="max-h-[70vh] w-full rounded-lg border border-zinc-200 bg-zinc-50 object-contain dark:border-zinc-800 dark:bg-zinc-950"
+              className="max-h-[70vh] w-full rounded-lg border border-line bg-paper object-contain"
             />
           ) : (
-            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 text-xs text-zinc-500 dark:border-zinc-700">
-              <ReceiptIcon className="size-7 text-zinc-400" aria-hidden />
+            <div className="flex h-64 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-line text-xs text-slate">
+              <ReceiptIcon className="size-7 text-slate" aria-hidden />
               Image preview unavailable
             </div>
           )}
 
           {currentReceipt.ocr ? (
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-slate">
               Extracted with {currentReceipt.ocr.provider} ({currentReceipt.ocr.model})
             </p>
           ) : null}
@@ -270,7 +270,7 @@ export function ReceiptReview({
         {!evaluation.ok ? (
           <Alert tone="error">{evaluation.error}</Alert>
         ) : evaluation.reconciliation.matches ? (
-          <Card className="border-emerald-200 bg-emerald-50/70 py-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+          <Card className="border-credit bg-credit-soft/70 py-3 text-sm text-credit">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden />
@@ -307,7 +307,7 @@ export function ReceiptReview({
         )}
 
         <Card className="grid gap-3 sm:grid-cols-[2fr_1fr_96px]">
-          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate">
             Merchant
             <input
               className={inputClass}
@@ -316,7 +316,7 @@ export function ReceiptReview({
               onChange={(e) => updateDraft({ merchant: e.target.value })}
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate">
             Receipt date
             <input
               type="date"
@@ -325,7 +325,7 @@ export function ReceiptReview({
               onChange={(e) => updateDraft({ date: e.target.value })}
             />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <label className="flex flex-col gap-1 text-xs font-medium text-slate">
             Currency
             <input
               maxLength={3}
@@ -359,7 +359,7 @@ export function ReceiptReview({
           </div>
 
           {draft.items.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-zinc-300 py-6 text-center text-sm text-zinc-500 dark:border-zinc-700">
+            <p className="rounded-lg border border-dashed border-line py-6 text-center text-sm text-slate">
               No items yet. Add at least one item to match the receipt total.
             </p>
           ) : (
@@ -372,7 +372,7 @@ export function ReceiptReview({
                     className={cn("flex flex-col gap-2 rounded-lg border p-3", style.row)}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-zinc-500">Item {idx + 1}</span>
+                      <span className="text-xs font-medium text-slate">Item {idx + 1}</span>
                       <div className="flex items-center gap-2">
                         <select
                           aria-label={`Confidence for item ${idx + 1}`}
@@ -385,7 +385,7 @@ export function ReceiptReview({
                             )
                           }
                           className={cn(
-                            "rounded-full border-0 px-2 py-0.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600/30",
+                            "rounded-full border-0 px-2 py-0.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cobalt/25",
                             style.badge,
                           )}
                         >
@@ -397,7 +397,7 @@ export function ReceiptReview({
                           type="button"
                           onClick={() => removeLine(item.key)}
                           aria-label={`Remove item ${idx + 1}`}
-                          className="rounded p-1 text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                          className="rounded p-1 text-slate hover:bg-line/70 hover:text-ink"
                         >
                           <Trash2 className="size-4" aria-hidden />
                         </button>
@@ -405,7 +405,7 @@ export function ReceiptReview({
                     </div>
 
                     <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_72px_96px_96px]">
-                      <label className="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                      <label className="flex flex-col gap-1 text-xs text-slate">
                         Description
                         <input
                           className={inputClass}
@@ -414,7 +414,7 @@ export function ReceiptReview({
                           onChange={(e) => updateLine(item.key, { description: e.target.value })}
                         />
                       </label>
-                      <label className="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                      <label className="flex flex-col gap-1 text-xs text-slate">
                         Qty
                         <input
                           inputMode="decimal"
@@ -423,7 +423,7 @@ export function ReceiptReview({
                           onChange={(e) => updateLine(item.key, { quantity: e.target.value })}
                         />
                       </label>
-                      <label className="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                      <label className="flex flex-col gap-1 text-xs text-slate">
                         Unit price
                         <input
                           inputMode="decimal"
@@ -433,7 +433,7 @@ export function ReceiptReview({
                           onChange={(e) => updateLine(item.key, { unitPrice: e.target.value })}
                         />
                       </label>
-                      <label className="flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400">
+                      <label className="flex flex-col gap-1 text-xs text-slate">
                         Line total
                         <input
                           inputMode="decimal"
@@ -462,10 +462,7 @@ export function ReceiptReview({
               ["total", "Printed total"],
             ] as const
           ).map(([field, label]) => (
-            <label
-              key={field}
-              className="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400"
-            >
+            <label key={field} className="flex flex-col gap-1 text-xs font-medium text-slate">
               {label}
               <input
                 inputMode="decimal"

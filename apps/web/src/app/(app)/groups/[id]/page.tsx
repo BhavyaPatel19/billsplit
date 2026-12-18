@@ -12,10 +12,11 @@ import {
   RecurringListResponseSchema,
 } from "@billsplit/contracts";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { fetchMeta } from "@/lib/api";
+import { byMonth, myNet } from "@/lib/ledger";
 import { money } from "@/lib/money";
 import { serverApi } from "@/lib/server-api";
+import { cn } from "@/lib/utils";
 import { ActivityPanel } from "./activity-panel";
 import { BalancesPanel } from "./balances-panel";
 import { GroupHeader } from "./group-header";
@@ -62,81 +63,135 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     return p ? (p.isMe ? "You" : p.displayName) : "Former member";
   };
   const me = group.myParticipantId;
+  const myBalance = balances.balances.find((b) => b.participantId === me)?.netCents ?? 0;
+  const spentCents = list.expenses.reduce((sum, e) => sum + e.totalCents, 0);
+  const months = byMonth(list.expenses, me);
+  const signed = (n: number, currency: string) =>
+    n > 0 ? `you lent ${money(n, currency)}` : n < 0 ? `you owe ${money(-n, currency)}` : null;
 
   return (
     <div className="flex flex-col gap-8">
       <GroupHeader group={group} />
-      <section className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <div className="flex flex-col gap-6">
-          <BalancesPanel group={group} balances={balances} />
-          <MembersPanel group={group} />
-          <HouseholdPanel group={group} initial={household} />
-        </div>
 
+      <section
+        aria-label="Your position"
+        className="flex flex-wrap items-end justify-between gap-6"
+      >
+        <div className="flex flex-col gap-1">
+          <p
+            className={cn(
+              "text-4xl font-semibold tracking-tight sm:text-5xl",
+              myBalance > 0 && "text-credit",
+              myBalance < 0 && "text-debit",
+            )}
+          >
+            {myBalance > 0
+              ? `You're owed ${money(myBalance, balances.currency)}`
+              : myBalance < 0
+                ? `You owe ${money(-myBalance, balances.currency)}`
+                : "You're settled up"}
+          </p>
+          <p className="text-sm text-slate">
+            {money(spentCents, group.currency)} spent across {list.expenses.length}{" "}
+            {list.expenses.length === 1 ? "bill" : "bills"}
+            {months.length > 1
+              ? `, ${months[months.length - 1]!.label} to ${months[0]!.label}`
+              : ""}
+            .
+          </p>
+        </div>
+        <Link href={`/groups/${group.id}/expenses/new`}>
+          <Button size="lg">
+            <Plus className="size-4" aria-hidden /> Add expense
+          </Button>
+        </Link>
+      </section>
+
+      <BalancesPanel group={group} balances={balances} />
+
+      <section className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-8">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">Expenses</h2>
-              <Link href={`/groups/${group.id}/expenses/new`}>
-                <Button>
-                  <Plus className="size-4" aria-hidden /> Add expense
-                </Button>
-              </Link>
-            </div>
+          <section aria-labelledby="expenses-heading" className="flex flex-col gap-4">
+            <h2 id="expenses-heading" className="text-lg font-semibold">
+              Expenses
+            </h2>
 
             {list.expenses.length === 0 ? (
-              <Card className="flex flex-col items-center gap-2 py-12 text-center text-sm text-zinc-600 dark:text-zinc-400">
-                <Receipt className="size-8 text-zinc-400" aria-hidden />
+              <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-line bg-surface py-12 text-center text-sm text-slate">
+                <Receipt className="size-8" aria-hidden />
                 No expenses yet. Add the first one.
-              </Card>
+              </div>
             ) : (
-              <ul className="flex flex-col divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
-                {list.expenses.map((e) => {
-                  const mine = e.shares.find((s) => s.participantId === me);
-                  const myNet = mine ? mine.paidCents - mine.owedCents : 0;
-                  return (
-                    <li key={e.id}>
-                      <Link
-                        href={`/groups/${group.id}/expenses/${e.id}`}
-                        className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50"
-                      >
-                        <div className="min-w-0">
-                          <p className="flex items-center gap-1.5 text-sm font-medium">
-                            <span className="truncate">{e.description}</span>
-                            {e.recurringId ? (
-                              <Repeat
-                                className="size-3.5 shrink-0 text-zinc-400"
-                                aria-label="Posted by a recurring schedule"
-                              />
-                            ) : null}
-                          </p>
-                          <p className="text-xs text-zinc-500">
-                            {e.spentOn} · {name(e.payerId)} paid {money(e.totalCents, e.currency)}
-                            {e.original
-                              ? ` (${money(e.original.amountCents, e.original.currency)})`
-                              : ""}
-                          </p>
-                        </div>
-                        <div className="shrink-0 text-right text-xs">
-                          {myNet > 0 ? (
-                            <span className="text-emerald-700 dark:text-emerald-400">
-                              you lent {money(myNet, e.currency)}
+              <div className="flex flex-col gap-6">
+                {months.map((m) => (
+                  <section key={m.month} aria-label={m.label} className="flex flex-col gap-2">
+                    <div className="flex items-baseline justify-between gap-3 px-1 text-sm">
+                      <h3 className="font-semibold">{m.label}</h3>
+                      <p className="text-slate">
+                        {money(m.totalCents, group.currency)} total
+                        {m.myNetCents !== 0 ? (
+                          <>
+                            {", "}
+                            <span className={m.myNetCents > 0 ? "text-credit" : "text-debit"}>
+                              {signed(m.myNetCents, group.currency)}
                             </span>
-                          ) : myNet < 0 ? (
-                            <span className="text-red-600 dark:text-red-400">
-                              you owe {money(-myNet, e.currency)}
-                            </span>
-                          ) : (
-                            <span className="text-zinc-500">not involved</span>
-                          )}
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+                          </>
+                        ) : null}
+                      </p>
+                    </div>
+                    <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+                      {m.expenses.map((e) => {
+                        const net = myNet(e, me);
+                        return (
+                          <li key={e.id}>
+                            <Link
+                              href={`/groups/${group.id}/expenses/${e.id}`}
+                              className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt"
+                            >
+                              <span className="text-xs leading-tight text-slate">
+                                {new Date(`${e.spentOn}T00:00:00Z`).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                  timeZone: "UTC",
+                                })}
+                              </span>
+                              <span className="min-w-0">
+                                <span className="flex items-center gap-1.5 text-sm font-medium">
+                                  <span className="truncate">{e.description}</span>
+                                  {e.recurringId ? (
+                                    <Repeat
+                                      className="size-3.5 shrink-0 text-slate"
+                                      aria-label="Posted by a recurring schedule"
+                                    />
+                                  ) : null}
+                                </span>
+                                <span className="block truncate text-xs text-slate">
+                                  {name(e.payerId)} paid {money(e.totalCents, e.currency)}
+                                  {e.original
+                                    ? ` (${money(e.original.amountCents, e.original.currency)})`
+                                    : ""}
+                                </span>
+                              </span>
+                              <span
+                                className={cn(
+                                  "text-right text-sm",
+                                  net > 0 && "text-credit",
+                                  net < 0 && "text-debit",
+                                  net === 0 && "text-xs text-slate",
+                                )}
+                              >
+                                {signed(net, e.currency) ?? "not involved"}
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
             )}
-          </div>
+          </section>
 
           <RecurringPanel group={group} initial={recurring.recurring} />
 
@@ -149,7 +204,11 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             samplesEnabled={meta.features.receiptSamples}
             scansPerDay={meta.limits.receiptScansPerDay}
           />
+        </div>
 
+        <div className="flex flex-col gap-8">
+          <MembersPanel group={group} />
+          <HouseholdPanel group={group} initial={household} />
           <ActivityPanel group={group} initial={activity} />
         </div>
       </section>

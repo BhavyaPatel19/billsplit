@@ -55,7 +55,7 @@ export function CreateGroupForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="flex w-full flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:w-auto sm:min-w-80 dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex w-full flex-col gap-3 rounded-lg border border-line bg-surface p-4 sm:w-auto sm:min-w-80 dark:bg-ink"
     >
       {serverError ? <Alert tone="error">{serverError}</Alert> : null}
       <Field
