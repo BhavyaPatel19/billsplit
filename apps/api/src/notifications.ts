@@ -16,6 +16,9 @@ const EMAILED = new Set<ActivityPayload["kind"]>([
   "expense.added",
   "expense.edited",
   "payment.recorded",
+  "exclusion.requested",
+  "exclusion.approved",
+  "exclusion.declined",
 ]);
 
 /** Arbitrary constant: one reminder run at a time across every API instance. */
@@ -189,16 +192,42 @@ export class Notifier {
           line = `${actor} ${verb} "${p.data.description}" (${total}). ${yours}`;
           subject = `${actor} ${verb} ${p.data.description} in ${row.group.name}`;
         }
+      } else if (p.kind === "exclusion.requested") {
+        const requester = nameOf(p.data.requesterId);
+        line = `${requester} asked to be left out of "${p.data.description}". You can approve or decline on the expense page.`;
+        subject = `${requester} asked to be left out of ${p.data.description}`;
+      } else if (p.kind === "exclusion.approved") {
+        const requester = nameOf(p.data.requesterId);
+        const share = owedBy.get(me) ?? 0;
+        if (p.data.requesterId === me) {
+          line = `${actor} took you off "${p.data.description}". You no longer owe anything for it.`;
+          subject = `You're off ${p.data.description}`;
+        } else {
+          const currency = row.group.currency;
+          line = `${actor} took ${requester} off "${p.data.description}". ${
+            share > 0 ? `Your share is now ${money(share, currency)}.` : "You are not on it."
+          }`;
+          subject = `${p.data.description} was split again in ${row.group.name}`;
+        }
+      } else if (p.kind === "exclusion.declined") {
+        if (p.data.requesterId !== me) continue;
+        line = `${actor} kept you on "${p.data.description}". Reply in the expense's thread if you want to talk it through.`;
+        subject = `You're still on ${p.data.description}`;
       } else {
         continue;
       }
+      const link =
+        p.kind.startsWith("exclusion.") && row.activity.subjectId
+          ? `${groupUrl}/expenses/${row.activity.subjectId}`
+          : groupUrl;
+      const linkLabel = link === groupUrl ? row.group.name : "the expense";
       await this.mailer.send(
         this.withFooter(
           {
             to: r.user!.email,
             subject,
-            text: `Hi ${r.participant.displayName},\n\n${line}\n\nSee the group: ${groupUrl}`,
-            html: `<p>Hi ${escapeHtml(r.participant.displayName)},</p><p>${escapeHtml(line)}</p><p><a href="${groupUrl}">See ${escapeHtml(row.group.name)}</a></p>`,
+            text: `Hi ${r.participant.displayName},\n\n${line}\n\nSee it here: ${link}`,
+            html: `<p>Hi ${escapeHtml(r.participant.displayName)},</p><p>${escapeHtml(line)}</p><p><a href="${link}">See ${escapeHtml(linkLabel)}</a></p>`,
           },
           userPrefs,
           `You get this because you are in ${row.group.name} on BillSplit.`,
