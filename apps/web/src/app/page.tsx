@@ -114,7 +114,7 @@ const BOTTOM: Moment[] = [
   },
 ];
 
-const BEAM_DEMO = [
+const STANDING_DEMO = [
   { name: "Maya", net: 4210, text: "gets back $42.10" },
   { name: "Jon", net: 1580, text: "gets back $15.80" },
   { name: "You", net: -2240, text: "owe $22.40" },
@@ -179,7 +179,6 @@ export default async function HomePage() {
   const primary = session
     ? { href: "/dashboard", label: "Open your groups" }
     : { href: "/signup", label: "Create a free account" };
-  const max = Math.max(...BEAM_DEMO.map((p) => Math.abs(p.net)));
 
   return (
     <div className="min-h-screen overflow-x-clip">
@@ -260,8 +259,8 @@ export default async function HomePage() {
                 Know where you stand in one glance.
               </h2>
               <p className="max-w-md text-lg leading-relaxed text-paper/70">
-                Every balance sits on one line. Left of centre, you owe. Right of centre, you are
-                owed. The longer the bar, the bigger the amount.
+                Every balance is a plain sentence. Green means money coming back to you, red means
+                you owe, and the settle-up plan is already worked out.
               </p>
             </div>
             <figure className="flex flex-col gap-4 rounded-xl bg-paper p-6 text-ink sm:p-8">
@@ -270,36 +269,16 @@ export default async function HomePage() {
                 <span className="text-sm text-slate">$624.00 across 9 bills</span>
               </figcaption>
               <ul className="flex flex-col gap-3">
-                {BEAM_DEMO.map((p) => (
+                {STANDING_DEMO.map((p) => (
                   <li
                     key={p.name}
-                    className="grid grid-cols-[minmax(0,1fr)_45%] items-center gap-4 text-sm"
+                    className="flex items-baseline justify-between gap-4 border-b border-line pb-3 last:border-0 last:pb-0"
                   >
-                    <span className="flex min-w-0 flex-col">
-                      <span className={cn("truncate", p.name === "You" && "font-semibold")}>
-                        {p.name}
-                      </span>
-                      <span className={cn("text-xs", p.net > 0 ? "text-credit" : "text-debit")}>
-                        {p.text}
-                      </span>
+                    <span className={cn("truncate", p.name === "You" && "font-semibold")}>
+                      {p.name}
                     </span>
-                    <span aria-hidden className="grid h-4 grid-cols-2">
-                      <span className="flex justify-end border-r border-ink/40">
-                        {p.net < 0 ? (
-                          <span
-                            className="fill-left h-full rounded-l-[3px] bg-debit"
-                            style={{ width: `${(-p.net / max) * 100}%` }}
-                          />
-                        ) : null}
-                      </span>
-                      <span className="flex">
-                        {p.net > 0 ? (
-                          <span
-                            className="fill-right h-full rounded-r-[3px] bg-credit"
-                            style={{ width: `${(p.net / max) * 100}%` }}
-                          />
-                        ) : null}
-                      </span>
+                    <span className={cn("text-sm", p.net > 0 ? "text-credit" : "text-debit")}>
+                      {p.text}
                     </span>
                   </li>
                 ))}
