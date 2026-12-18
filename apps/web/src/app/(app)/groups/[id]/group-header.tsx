@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowLeft, ChartColumn, FileText, Link2, Search, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ChartColumn,
+  FileText,
+  Link2,
+  NotebookText,
+  Search,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -129,6 +137,11 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
               />
             </div>
           </form>
+          <Link href={`/groups/${group.id}/summary`}>
+            <Button variant="ghost">
+              <NotebookText className="size-4" aria-hidden /> Summary
+            </Button>
+          </Link>
           <Link href={`/groups/${group.id}/insights`}>
             <Button variant="ghost">
               <ChartColumn className="size-4" aria-hidden /> Insights
