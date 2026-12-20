@@ -8,7 +8,7 @@ Split bills with friends and roommates: photograph a receipt, let the app read t
 
 [![Scanning a dinner receipt, a friend claiming items from a phone, splitting the rest and seeing each share](docs/images/demo.gif)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)
 
-**[Watch the full demo (1 minute, 1080p)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)**: upload, live receipt reading, a friend claiming from a phone, splitting, settling up, and the roommate features. The people and the receipt are made up; the scan is a real one.
+**[Watch the full demo (1 minute, 1080p)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)**: upload, live receipt reading, a friend claiming from a phone, splitting, settling up, and the roommate features. The people and the receipt are made up; the scan is a real one. The video shows the earlier design; the screenshots below show the current one.
 
 ## Why another bill splitter
 
@@ -35,11 +35,17 @@ Existing apps make you type every line and spread tax and tip evenly. BillSplit:
 
 ## Screenshots
 
-|                                                                                                                                                                          |                                                                                                                                                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Review screen: the receipt photo next to its line items, each with a confidence level](docs/images/review.png) **Review:** lines are checked against the printed total | ![A phone showing the claim page with three items tapped and a running share](docs/images/claim.png) **Claim:** friends tap what they had, without an account |
-| ![Expense page with each person's share and the split of every item, tax and tip](docs/images/expense.png) **Split:** tax and tip follow what each person had            | ![Group page with balances, suggested payments and a list of expenses](docs/images/household.png) **Group:** balances and the fewest payments to settle       |
-| ![Insights page with totals per person, per category and per month](docs/images/insights.png) **Insights:** monthly totals by person and category                        | ![Move-out report with final balances and CSV and PDF buttons](docs/images/report.png) **Move-out report:** the full history, as a page, CSV or PDF           |
+The app uses a warm "ink and paper" look: your balance prints on a receipt slip, each group has tabs for Expenses, Summary, Ask AI, Insights and Report, and dark mode follows your system. The people and amounts below are made up.
+
+![Dashboard: a receipt slip with what you're owed and what you owe, next to your groups sorted by urgency](docs/images/dashboard.png)
+
+|                                                                                                                                                                                                 |                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![Group page with your balance slip, who pays whom, receipts and the expense list](docs/images/group.png) **Group:** your balance, the fewest payments to settle, and receipt scanning up front | ![Summary tab with where you stand, what's still to settle and a table of everyone](docs/images/summary.png) **Summary:** where you stand and who still has to pay |
+| ![Review screen: the receipt photo next to its line items, each with a confidence level](docs/images/review.png) **Review:** the scanned lines are checked against the printed total            | ![Expense page with each person's share and the split of every item, tax and tip](docs/images/expense.png) **Split:** tax and tip follow what each person had      |
+| ![Ask AI tab answering "Who still owes me, and how much?"](docs/images/ask.png) **Ask AI:** questions about the group, answered from its own numbers                                            | ![Insights tab with totals per person, per category and per month](docs/images/insights.png) **Insights:** monthly totals by person and category                   |
+| ![Move-out report with final balances and CSV and PDF buttons](docs/images/report.png) **Move-out report:** the full history, as a page, CSV or PDF                                             | ![The group page in dark mode](docs/images/dark.png) **Dark mode:** the same layout on warm dark paper                                                             |
+| ![The group page on a phone, with the bottom tab bar](docs/images/phone.png) **Phone:** a bottom bar with Home, Add and You                                                                     | ![A phone showing the claim page with three items tapped and a running share](docs/images/claim.png) **Claim:** friends tap what they had, without an account      |
 
 ## Architecture
 
