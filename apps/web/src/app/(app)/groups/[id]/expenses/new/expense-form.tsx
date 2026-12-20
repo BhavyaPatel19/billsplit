@@ -255,7 +255,7 @@ export function ExpenseForm({
                     className="size-12 rounded border border-line object-cover"
                   />
                 ) : (
-                  <div className="flex size-12 items-center justify-center rounded border border-line bg-paper text-slate dark:bg-ink">
+                  <div className="flex size-12 items-center justify-center rounded border border-line bg-paper text-slate">
                     <ReceiptText className="size-5" aria-hidden />
                   </div>
                 )}
@@ -698,10 +698,7 @@ function FxPanel({
   canUseReference: boolean;
 }) {
   return (
-    <div
-      className="flex flex-col gap-2 rounded-md bg-paper p-3 text-sm dark:bg-ink"
-      data-testid="fx-panel"
-    >
+    <div className="flex flex-col gap-2 rounded-md bg-paper p-3 text-sm" data-testid="fx-panel">
       {manualOn ? (
         <>
           {error ? <p className="text-debit">{error}</p> : null}

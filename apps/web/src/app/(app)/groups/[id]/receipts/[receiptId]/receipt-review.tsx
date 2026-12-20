@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils";
 import { ClaimSharePanel } from "./claim-share-panel";
 
 const inputClass =
-  "h-9 w-full rounded-md border border-line bg-surface px-2.5 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25 dark:bg-ink";
+  "h-9 w-full rounded-md border border-line bg-surface px-2.5 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25";
 
 const CONFIDENCE_STYLE: Record<OcrConfidence, { label: string; badge: string; row: string }> = {
   high: {

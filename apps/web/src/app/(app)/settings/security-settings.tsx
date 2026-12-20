@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { authClient, useSession } from "@/lib/auth-client";
 import { cleanTotpCode, groupSecret, parseTotpUri } from "@/lib/totp";
 
-const inputClass = "h-10 rounded-md border border-line bg-surface px-3 text-sm dark:bg-ink";
+const inputClass = "h-10 rounded-md border border-line bg-surface px-3 text-sm";
 
 type Step =
   | { kind: "idle" }
