@@ -3,15 +3,47 @@
  * green stay reserved for money owed and owed back.
  */
 
+/**
+ * Text and solid fills use the deep shade, which keeps 4.5:1 contrast; dark mode puts dark text on
+ * the solid colour.
+ */
 /** Vivid series slots in a fixed order (slate, s6, is left out: it reads as "disabled"). */
 export const TONES = [
-  { solid: "bg-s1 text-white", soft: "bg-s1/14 text-s1", ring: "ring-s1/30" },
-  { solid: "bg-s2 text-white", soft: "bg-s2/14 text-s2", ring: "ring-s2/30" },
-  { solid: "bg-s3 text-white", soft: "bg-s3/14 text-s3", ring: "ring-s3/30" },
-  { solid: "bg-s4 text-white", soft: "bg-s4/14 text-s4", ring: "ring-s4/30" },
-  { solid: "bg-s5 text-white", soft: "bg-s5/14 text-s5", ring: "ring-s5/30" },
-  { solid: "bg-s7 text-white", soft: "bg-s7/14 text-s7", ring: "ring-s7/30" },
-  { solid: "bg-s8 text-white", soft: "bg-s8/14 text-s8", ring: "ring-s8/30" },
+  {
+    solid: "bg-s1-deep text-white dark:text-paper",
+    soft: "bg-s1/14 text-s1-deep",
+    ring: "ring-s1/30",
+  },
+  {
+    solid: "bg-s2-deep text-white dark:text-paper",
+    soft: "bg-s2/14 text-s2-deep",
+    ring: "ring-s2/30",
+  },
+  {
+    solid: "bg-s3-deep text-white dark:text-paper",
+    soft: "bg-s3/14 text-s3-deep",
+    ring: "ring-s3/30",
+  },
+  {
+    solid: "bg-s4-deep text-white dark:text-paper",
+    soft: "bg-s4/14 text-s4-deep",
+    ring: "ring-s4/30",
+  },
+  {
+    solid: "bg-s5-deep text-white dark:text-paper",
+    soft: "bg-s5/14 text-s5-deep",
+    ring: "ring-s5/30",
+  },
+  {
+    solid: "bg-s7-deep text-white dark:text-paper",
+    soft: "bg-s7/14 text-s7-deep",
+    ring: "ring-s7/30",
+  },
+  {
+    solid: "bg-s8-deep text-white dark:text-paper",
+    soft: "bg-s8/14 text-s8-deep",
+    ring: "ring-s8/30",
+  },
 ] as const;
 export type Tone = (typeof TONES)[number];
 

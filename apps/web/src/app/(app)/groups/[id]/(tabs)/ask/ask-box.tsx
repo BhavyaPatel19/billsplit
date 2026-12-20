@@ -195,7 +195,7 @@ export function AskBox({ groupId, initial }: { groupId: string; initial: Assista
             type="submit"
             aria-label="Ask"
             disabled={!text.trim() || out || pending !== null}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cobalt text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:opacity-40 motion-safe:transition-[transform,opacity] motion-safe:duration-(--d1) active:scale-95"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cobalt text-white dark:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt disabled:opacity-40 motion-safe:transition-[transform,opacity] motion-safe:duration-(--d1) active:scale-95"
           >
             <ArrowUp className="size-5" aria-hidden strokeWidth={2.4} />
           </button>
