@@ -21,7 +21,6 @@ import { serverApi } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 import { ActivityPanel } from "./activity-panel";
 import { BalancesPanel } from "./balances-panel";
-import { GroupHeader } from "./group-header";
 import { HouseholdPanel } from "./household-panel";
 import { MembersPanel } from "./members-panel";
 import { PantryPanel } from "./pantry-panel";
@@ -84,8 +83,6 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col gap-8">
-      <GroupHeader group={group} />
-
       <section
         aria-label="Your position"
         className="flex flex-wrap items-end justify-between gap-6"

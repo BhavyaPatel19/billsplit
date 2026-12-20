@@ -1,5 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
-import Link from "next/link";
+import { Download } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ReportSchema } from "@billsplit/contracts";
 import { money } from "@/lib/money";
@@ -38,14 +37,8 @@ export default async function ReportPage({
 
   return (
     <div className="flex flex-col gap-6 print:gap-4">
-      <Link
-        href={`/groups/${id}`}
-        className="inline-flex items-center gap-1 text-sm text-slate hover:underline print:hidden"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {report.groupName}
-      </Link>
       <div className="print:hidden">
-        <h1 className="text-4xl font-semibold tracking-[-0.03em]">Move-out report</h1>
+        <h2 className="text-3xl font-semibold tracking-[-0.03em]">Move-out report</h2>
         <p className="text-slate">
           A statement of everything shared in {report.groupName}. Print it, or send the CSV to your
           landlord or flatmates.

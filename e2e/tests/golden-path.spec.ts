@@ -45,7 +45,8 @@ test("sign up, group, invite, receipt, claims, split, settle", async ({ page, br
   });
 
   await test.step("Bob joins with an invite link", async () => {
-    await page.getByRole("button", { name: "Invite link" }).click();
+    await page.getByRole("button", { name: "More options" }).click();
+    await page.getByRole("menuitem", { name: "Invite link" }).click();
     const inviteUrl = await page.getByText(/\/join\//).innerText();
 
     await bobPage.goto(inviteUrl);

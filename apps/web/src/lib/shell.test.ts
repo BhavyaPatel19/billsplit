@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeTab, addHref, groupIdFromPath } from "./shell";
+import { activeTab, addHref, groupIdFromPath, groupTabFromPath } from "./shell";
 
 describe("groupIdFromPath", () => {
   it.each([
@@ -36,5 +36,22 @@ describe("addHref", () => {
   it("asks when there are several groups, or none", () => {
     expect(addHref("/dashboard", ["x", "y"])).toBeNull();
     expect(addHref("/settings", [])).toBeNull();
+  });
+});
+
+describe("groupTabFromPath", () => {
+  it.each([
+    ["/groups/abc", "expenses"],
+    ["/groups/abc/", "expenses"],
+    ["/groups/abc/summary", "summary"],
+    ["/groups/abc/ask", "ask"],
+    ["/groups/abc/insights", "insights"],
+    ["/groups/abc/report", "report"],
+    ["/groups/abc/search", null],
+    ["/groups/abc/expenses/e1", null],
+    ["/groups/new", null],
+    ["/dashboard", null],
+  ])("%s -> %s", (path, tab) => {
+    expect(groupTabFromPath(path)).toBe(tab);
   });
 });

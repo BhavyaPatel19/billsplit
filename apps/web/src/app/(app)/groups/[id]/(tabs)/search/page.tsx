@@ -1,4 +1,4 @@
-import { ArrowLeft, ScanLine, Search } from "lucide-react";
+import { ScanLine, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GroupDetailSchema, SearchResponseSchema } from "@billsplit/contracts";
@@ -75,13 +75,7 @@ export default async function SearchPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href={`/groups/${group.id}`}
-        className="inline-flex items-center gap-1 text-sm text-slate hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {group.name}
-      </Link>
-      <h1 className="text-4xl font-semibold tracking-[-0.03em]">Search {group.name}</h1>
+      <h2 className="text-3xl font-semibold tracking-[-0.03em]">Search</h2>
 
       <form className="flex flex-wrap items-end gap-3" method="get" role="search">
         <label className={`${labelClass} relative w-full`}>

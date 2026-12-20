@@ -23,7 +23,8 @@ test("ask to be left out of an expense, and the payer takes you off", async ({ p
     await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
     groupPath = new URL(page.url()).pathname;
 
-    await page.getByRole("button", { name: "Invite link" }).click();
+    await page.getByRole("button", { name: "More options" }).click();
+    await page.getByRole("menuitem", { name: "Invite link" }).click();
     const inviteUrl = await page.getByText(/\/join\//).innerText();
     await bobPage.goto(inviteUrl);
     await bobPage.getByRole("button", { name: "Create an account to join" }).click();

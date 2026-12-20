@@ -54,14 +54,14 @@ export function AvatarStack({
   const rest = people.length - shown.length;
   return (
     <span aria-hidden className={cn("inline-flex items-center", className)}>
+      {/* Soft tones are see-through: each sits on a solid disc so overlaps stay legible. */}
       {shown.map((p, i) => (
-        <Avatar
+        <span
           key={`${p.name}-${i}`}
-          name={p.name}
-          tone={p.tone}
-          size={size}
-          className={cn("ring-2 ring-surface", i > 0 && "-ml-2")}
-        />
+          className={cn("rounded-full bg-surface ring-2 ring-surface", i > 0 && "-ml-1")}
+        >
+          <Avatar name={p.name} tone={p.tone} size={size} className="flex" />
+        </span>
       ))}
       {rest > 0 ? (
         <span
