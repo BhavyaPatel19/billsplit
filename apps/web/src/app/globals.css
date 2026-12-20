@@ -261,6 +261,53 @@ body {
   }
 }
 
+/*
+ * Loading skeletons. The gradient is fixed to the viewport, so every block on the page shows the
+ * same slice of one sweep: the shimmer moves as one, not block by block.
+ */
+.skeleton {
+  border-radius: var(--radius-row);
+  background-color: var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in oklab, var(--surface) 70%, transparent) 50%,
+      transparent 70%
+    );
+    background-attachment: fixed;
+    background-size: 200vw 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-sweep 1.4s linear infinite;
+  }
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 100vw 0;
+  }
+  to {
+    background-position: -100vw 0;
+  }
+}
+
+/* Route changes cross-fade and the group badge morphs; reduced motion gets an instant swap. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--d2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .reel {

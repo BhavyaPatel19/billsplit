@@ -1,6 +1,6 @@
 import { GroupDetailSchema } from "@billsplit/contracts";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { serverApi } from "@/lib/server-api";
 import { GroupHeader } from "./group-header";
 import { GroupTabs } from "./group-tabs";
@@ -23,7 +23,8 @@ export default async function GroupTabsLayout({
         <GroupHeader group={group} />
         <GroupTabs groupId={group.id} />
       </div>
-      {children}
+      {/* Tab pages cross-fade into each other; the header and tabs above stay put. */}
+      <ViewTransition>{children}</ViewTransition>
     </div>
   );
 }
