@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <TopBar>
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             href="/dashboard"
             className="flex min-h-11 items-center gap-2 text-[15px] font-semibold tracking-tight"
@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </TopBar>
       {/* On phones the bottom tab bar covers the last 4rem plus the home bar: pad past it. */}
-      <main className="mx-auto w-full max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-8 sm:py-10 print:max-w-none print:py-0">
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-8 sm:py-10 print:max-w-none print:py-0">
         {children}
       </main>
       <BottomTabs groups={groups} />

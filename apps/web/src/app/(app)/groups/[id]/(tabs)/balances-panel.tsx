@@ -71,7 +71,7 @@ export function BalancesPanel({
   return (
     <section
       aria-labelledby="balances-heading"
-      className="grid overflow-hidden rounded-lg border border-line bg-surface md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      className="grid overflow-hidden rounded-panel border border-line bg-surface md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-cols-1"
     >
       <div className="flex flex-col gap-3 p-5">
         <h2 id="balances-heading" className="font-semibold">
@@ -113,7 +113,7 @@ export function BalancesPanel({
 
       <div
         id="settle-up"
-        className="flex scroll-mt-24 flex-col gap-3 border-t border-line bg-paper/60 p-5 md:border-l md:border-t-0"
+        className="flex scroll-mt-24 flex-col gap-3 border-t border-line bg-paper/60 p-5 md:border-l md:border-t-0 lg:border-l-0 lg:border-t"
       >
         <p className="sr-only" aria-live="polite">
           {paid ? "Payment recorded." : ""}

@@ -86,57 +86,59 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col gap-8">
-      <BalanceSlip
-        className="md:max-w-xl"
-        label={`Your balance in ${group.name}`}
-        lead={myBalance > 0 ? "You're owed" : myBalance < 0 ? "You owe" : "You're settled up"}
-        amount={myBalance === 0 ? undefined : money(Math.abs(myBalance), balances.currency)}
-        tone={myBalance > 0 ? "credit" : myBalance < 0 ? "debit" : "settled"}
-        note={
-          <>
-            {money(spentCents, group.currency)} spent across {list.expenses.length}{" "}
-            {list.expenses.length === 1 ? "bill" : "bills"}
-            {months.length > 1
-              ? `, ${months[months.length - 1]!.label} to ${months[0]!.label}`
-              : ""}
-            .
-          </>
-        }
-        actions={
-          myBalance < 0 ? (
+      {/* Wide screens: the slip and the balances sit side by side instead of leaving a gap. */}
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <BalanceSlip
+          label={`Your balance in ${group.name}`}
+          lead={myBalance > 0 ? "You're owed" : myBalance < 0 ? "You owe" : "You're settled up"}
+          amount={myBalance === 0 ? undefined : money(Math.abs(myBalance), balances.currency)}
+          tone={myBalance > 0 ? "credit" : myBalance < 0 ? "debit" : "settled"}
+          note={
             <>
-              <Link href="#settle-up">
-                <Button size="lg">Settle up</Button>
-              </Link>
-              <Link href={`/groups/${group.id}/expenses/new`}>
-                <Button size="lg" variant="secondary">
-                  <Plus className="size-4" aria-hidden /> Add expense
-                </Button>
-              </Link>
-              <Link href="#receipts">
-                <Button size="lg" variant="secondary">
-                  <ScanLine className="size-4" aria-hidden /> Scan receipt
-                </Button>
-              </Link>
+              {money(spentCents, group.currency)} spent across {list.expenses.length}{" "}
+              {list.expenses.length === 1 ? "bill" : "bills"}
+              {months.length > 1
+                ? `, ${months[months.length - 1]!.label} to ${months[0]!.label}`
+                : ""}
+              .
             </>
-          ) : (
-            <>
-              <Link href={`/groups/${group.id}/expenses/new`}>
-                <Button size="lg">
-                  <Plus className="size-4" aria-hidden /> Add expense
-                </Button>
-              </Link>
-              <Link href="#receipts">
-                <Button size="lg" variant="secondary">
-                  <ScanLine className="size-4" aria-hidden /> Scan receipt
-                </Button>
-              </Link>
-            </>
-          )
-        }
-      />
+          }
+          actions={
+            myBalance < 0 ? (
+              <>
+                <Link href="#settle-up">
+                  <Button size="lg">Settle up</Button>
+                </Link>
+                <Link href={`/groups/${group.id}/expenses/new`}>
+                  <Button size="lg" variant="secondary">
+                    <Plus className="size-4" aria-hidden /> Add expense
+                  </Button>
+                </Link>
+                <Link href="#receipts">
+                  <Button size="lg" variant="secondary">
+                    <ScanLine className="size-4" aria-hidden /> Scan receipt
+                  </Button>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href={`/groups/${group.id}/expenses/new`}>
+                  <Button size="lg">
+                    <Plus className="size-4" aria-hidden /> Add expense
+                  </Button>
+                </Link>
+                <Link href="#receipts">
+                  <Button size="lg" variant="secondary">
+                    <ScanLine className="size-4" aria-hidden /> Scan receipt
+                  </Button>
+                </Link>
+              </>
+            )
+          }
+        />
 
-      <BalancesPanel group={group} balances={balances} />
+        <BalancesPanel group={group} balances={balances} />
+      </div>
 
       <section className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-8">

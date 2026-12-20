@@ -111,87 +111,92 @@ export default async function DashboardPage({
       ) : null}
 
       <h1 className="sr-only">Overview</h1>
-      <BalanceSlip
-        className="md:max-w-xl"
-        label={
-          groups.length === 0
-            ? `Hi ${first}, welcome to BillSplit`
-            : `Hi ${first}, across ${groups.length} ${groups.length === 1 ? "group" : "groups"}`
-        }
-        lead={groups.length === 0 ? "Nothing to split yet." : "You're all square."}
-        lines={lines}
-        note={
-          groups.length === 0 ? (
-            "Start a group for your flat or your next trip."
-          ) : settledCount > 0 || currencies > 1 ? (
-            <>
-              {settledCount > 0
-                ? `${settledCount} ${settledCount === 1 ? "group is" : "groups are"} already settled up.`
-                : null}
-              {settledCount > 0 && currencies > 1 ? " " : null}
-              {currencies > 1 ? "Amounts in different currencies are kept apart." : null}
-            </>
-          ) : undefined
-        }
-        actions={
-          <div id="new-group" className="w-full scroll-mt-20">
-            <CreateGroupForm />
-          </div>
-        }
-      />
+      {/* Wide screens: the slip on the left, what needs doing on the right. */}
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <BalanceSlip
+          className="md:max-w-xl lg:max-w-none"
+          label={
+            groups.length === 0
+              ? `Hi ${first}, welcome to BillSplit`
+              : `Hi ${first}, across ${groups.length} ${groups.length === 1 ? "group" : "groups"}`
+          }
+          lead={groups.length === 0 ? "Nothing to split yet." : "You're all square."}
+          lines={lines}
+          note={
+            groups.length === 0 ? (
+              "Start a group for your flat or your next trip."
+            ) : settledCount > 0 || currencies > 1 ? (
+              <>
+                {settledCount > 0
+                  ? `${settledCount} ${settledCount === 1 ? "group is" : "groups are"} already settled up.`
+                  : null}
+                {settledCount > 0 && currencies > 1 ? " " : null}
+                {currencies > 1 ? "Amounts in different currencies are kept apart." : null}
+              </>
+            ) : undefined
+          }
+          actions={
+            <div id="new-group" className="w-full scroll-mt-20">
+              <CreateGroupForm />
+            </div>
+          }
+        />
 
-      {requests.length > 0 ? (
-        <section
-          aria-labelledby="waiting-heading"
-          className="flex flex-col gap-2 rounded-panel border border-cobalt/25 bg-cobalt/6 p-2"
-        >
-          <h2 id="waiting-heading" className="px-2 pt-1 text-[15px] font-semibold">
-            {waitingTitle(requests.length)}
-          </h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-row bg-surface">
-            {requests.map((w) => (
-              <li key={w.id}>
-                <Link
-                  href={`/groups/${w.groupId}/expenses/${w.expenseId}`}
-                  className="flex min-h-11 items-center gap-3 px-4 py-3 text-sm hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt"
-                >
-                  <UserMinus className="size-4 shrink-0 text-cobalt" aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    <span className="font-medium">{w.requesterName}</span> asked to be left out of{" "}
-                    <span className="font-medium">{w.description}</span>
-                    <span className="block text-xs text-slate">In {w.groupName}</span>
-                  </span>
-                  <span className="shrink-0 font-medium text-cobalt">Answer</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+        <div className="flex flex-col gap-8">
+          {requests.length > 0 ? (
+            <section
+              aria-labelledby="waiting-heading"
+              className="flex flex-col gap-2 rounded-panel border border-cobalt/25 bg-cobalt/6 p-2"
+            >
+              <h2 id="waiting-heading" className="px-2 pt-1 text-[15px] font-semibold">
+                {waitingTitle(requests.length)}
+              </h2>
+              <ul className="divide-y divide-line overflow-hidden rounded-row bg-surface">
+                {requests.map((w) => (
+                  <li key={w.id}>
+                    <Link
+                      href={`/groups/${w.groupId}/expenses/${w.expenseId}`}
+                      className="flex min-h-11 items-center gap-3 px-4 py-3 text-sm hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt"
+                    >
+                      <UserMinus className="size-4 shrink-0 text-cobalt" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium">{w.requesterName}</span> asked to be left out
+                        of <span className="font-medium">{w.description}</span>
+                        <span className="block text-xs text-slate">In {w.groupName}</span>
+                      </span>
+                      <span className="shrink-0 font-medium text-cobalt">Answer</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-      {groups.length === 0 ? (
-        <section className="flex flex-col items-center gap-2 rounded-panel border border-dashed border-line bg-surface px-6 py-14 text-center">
-          <Users className="size-8 text-slate" aria-hidden />
-          <h2 className="text-lg font-semibold">No groups yet</h2>
-          <p className="max-w-sm text-sm text-slate">
-            Create one for your flat or your next trip, or open an invite link someone sent you.
-          </p>
-        </section>
-      ) : (
-        <section aria-labelledby="groups-heading" className="flex flex-col gap-3">
-          <div className="flex items-end justify-between gap-4">
-            <h2 id="groups-heading" className="text-lg font-semibold">
-              Groups
-            </h2>
-            <p className="text-[13px] text-slate">Most urgent first</p>
-          </div>
-          <ul className="grid gap-3 md:grid-cols-2">
-            {positions.map((p) => (
-              <GroupTile key={p.id} p={p} />
-            ))}
-          </ul>
-        </section>
-      )}
+          {groups.length === 0 ? (
+            <section className="flex flex-col items-center gap-2 rounded-panel border border-dashed border-line bg-surface px-6 py-14 text-center">
+              <Users className="size-8 text-slate" aria-hidden />
+              <h2 className="text-lg font-semibold">No groups yet</h2>
+              <p className="max-w-sm text-sm text-slate">
+                Create one for your flat or your next trip, or open an invite link someone sent you.
+              </p>
+            </section>
+          ) : (
+            <section aria-labelledby="groups-heading" className="flex flex-col gap-3">
+              <div className="flex items-end justify-between gap-4">
+                <h2 id="groups-heading" className="text-lg font-semibold">
+                  Groups
+                </h2>
+                <p className="text-[13px] text-slate">Most urgent first</p>
+              </div>
+              <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-1">
+                {positions.map((p) => (
+                  <GroupTile key={p.id} p={p} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

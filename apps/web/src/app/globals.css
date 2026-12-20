@@ -1,42 +1,43 @@
 @import "tailwindcss";
 
 /*
- * Ledger palette. Credit (money coming to you) and debit (money you owe) are the only two
+ * Ink & paper palette: warm paper, near-black ink for actions, one deep teal accent for links and
+ * focus (kept under the token name "cobalt"). Ledger rules still hold. Credit (money coming to you) and debit (money you owe) are the only two
  * loud colours in the app; everything else stays in ink and slate so they read instantly.
  */
 :root {
   color-scheme: light dark;
-  --paper: #f5f6f8;
-  --surface: #ffffff;
-  --ink: #161b26;
-  --slate: #5b6476;
-  --line: #e3e6ec;
+  --paper: #f4f1ea;
+  --surface: #fffdf8;
+  --ink: #1c1b19;
+  --slate: #625d55;
+  --line: #e3ddd0;
   --credit: #12795a;
   --credit-soft: #dcefe7;
   --debit: #b42318;
   --debit-soft: #f8e1de;
-  --cobalt: #3346d3;
+  --cobalt: #1f5c55;
   /* Series colours for people and categories. Red and green stay reserved for owe/owed. */
-  --s1: #3346d3;
-  --s2: #c46a0c;
-  --s3: #0e9aa7;
-  --s4: #8b5cf6;
-  --s5: #d6409f;
-  --s6: #5b6476;
-  --s7: #b08a00;
-  --s8: #2f8fd8;
+  --s1: #3d6a96;
+  --s2: #b5651d;
+  --s3: #8a4f7d;
+  --s4: #6f7426;
+  --s5: #8b5e3c;
+  --s6: #625d55;
+  --s7: #4b7f8c;
+  --s8: #7d6b8f;
   /* Surfaces that sit above the page: menus, the slip. Two levels of shadow only. */
-  --raised: #ffffff;
+  --raised: #fffdf8;
   /* Deeper series shades for text and solid fills: 4.5:1 with white and on their own tint. */
-  --s1-deep: #3346d3;
-  --s2-deep: #9f560a;
-  --s3-deep: #0b757f;
-  --s4-deep: #764ed1;
-  --s5-deep: #b23584;
-  --s7-deep: #846700;
-  --s8-deep: #246ea6;
-  --elev-1: 0 1px 2px rgb(22 27 38 / 0.06), 0 2px 8px rgb(22 27 38 / 0.05);
-  --elev-slip: 0 1px 1px rgb(22 27 38 / 0.04), 0 8px 24px -6px rgb(22 27 38 / 0.14);
+  --s1-deep: #3d6a96;
+  --s2-deep: #9a5619;
+  --s3-deep: #8a4f7d;
+  --s4-deep: #676c23;
+  --s5-deep: #8a5d3b;
+  --s7-deep: #416e7a;
+  --s8-deep: #726182;
+  --elev-1: 0 1px 2px rgb(28 27 25 / 0.06), 0 2px 8px rgb(28 27 25 / 0.05);
+  --elev-slip: 0 1px 1px rgb(28 27 25 / 0.04), 0 8px 24px -6px rgb(28 27 25 / 0.14);
   /* Motion: press, hover/tab, sheet/stamp. */
   --motion-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
   --motion-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
@@ -47,26 +48,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #12151c;
-    --surface: #1a1e27;
-    --ink: #e9ecf2;
-    --slate: #9aa3b5;
-    --line: #2a303c;
+    --paper: #141311;
+    --surface: #1c1a17;
+    --ink: #ede8dd;
+    --slate: #a8a194;
+    --line: #312e29;
     --credit: #4cc497;
     --credit-soft: #173a2f;
     --debit: #f27a6e;
     --debit-soft: #43201d;
-    --cobalt: #8b98ff;
+    --cobalt: #6fb3a8;
     /* Checked with the dataviz palette validator against --surface: every check passes. */
-    --s1: #7d8af2;
-    --s2: #d4832a;
-    --s3: #2aaab6;
-    --s4: #a07ef2;
-    --s5: #e65f9e;
-    --s6: #9aa3b5;
-    --s7: #b5901c;
-    --s8: #4fa3e0;
-    --raised: #222733;
+    --s1: #86aed6;
+    --s2: #dc9a5c;
+    --s3: #c58fb8;
+    --s4: #b2b864;
+    --s5: #c99b76;
+    --s6: #a8a194;
+    --s7: #86b8c4;
+    --s8: #b3a3c6;
+    --raised: #24221e;
     --s1-deep: var(--s1);
     --s2-deep: var(--s2);
     --s3-deep: var(--s3);
@@ -229,7 +230,7 @@ body {
  * shadow is a drop-shadow filter on its wrapper: it follows the teeth.
  */
 .slip-shadow {
-  filter: drop-shadow(0 1px 1px rgb(22 27 38 / 0.05)) drop-shadow(0 10px 18px rgb(22 27 38 / 0.1));
+  filter: drop-shadow(0 1px 1px rgb(28 27 25 / 0.05)) drop-shadow(0 10px 18px rgb(28 27 25 / 0.1));
 }
 
 @media (prefers-color-scheme: dark) {

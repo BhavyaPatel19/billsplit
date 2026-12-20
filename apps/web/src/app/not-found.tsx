@@ -18,7 +18,7 @@ export default function NotFound() {
       <div className="flex flex-wrap gap-3">
         <Link
           href="/dashboard"
-          className="inline-flex h-12 items-center rounded-md bg-cobalt px-6 font-medium text-white hover:bg-cobalt/90 dark:text-paper"
+          className="inline-flex h-12 items-center rounded-md bg-ink px-6 font-medium text-paper hover:bg-ink/85"
         >
           Go to your groups
         </Link>
