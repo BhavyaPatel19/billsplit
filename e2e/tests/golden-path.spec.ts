@@ -26,7 +26,8 @@ test("sign up, group, invite, receipt, claims, split, settle", async ({ page, br
   const transferRow = (p: Page, from: string, to: string) =>
     p
       .getByRole("listitem")
-      .filter({ hasText: new RegExp(`^${from}\\s*${to}`) })
+      // Avatars put initials into the row's text, so match the two names in order, not at the start.
+      .filter({ hasText: new RegExp(`\\b${from}\\b.*\\b${to}\\b`) })
       .filter({ has: p.getByRole("button", { name: "Mark as paid" }) });
 
   await test.step("Alice signs up and verifies her email", async () => {
