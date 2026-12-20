@@ -166,7 +166,7 @@ export function ClaimSharePanel({
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       <div aria-live="polite" className="flex flex-col gap-1.5 border-t border-line pt-3">
-        <p className="text-sm font-medium tabular-nums">
+        <p className="text-sm font-medium">
           {claimedLines} of {itemCount} {itemCount === 1 ? "line" : "lines"} claimed
         </p>
         {perPerson.length > 0 ? (
@@ -176,7 +176,7 @@ export function ClaimSharePanel({
                 key={p.id}
                 className="rounded-full bg-credit-soft px-2.5 py-0.5 text-xs font-medium text-credit"
               >
-                {p.name} · {p.lines}
+                {p.name}, {p.lines}
               </li>
             ))}
           </ul>

@@ -191,8 +191,8 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
       <CardTitle>{page.merchant ?? "Shared receipt"}</CardTitle>
       <CardDescription>
         {page.groupName}
-        {page.date ? ` · ${page.date}` : ""}
-        {page.totalCents !== null ? ` · ${money(page.totalCents, page.currency)}` : ""}
+        {page.date ? `, ${page.date}` : ""}
+        {page.totalCents !== null ? `, ${money(page.totalCents, page.currency)}` : ""}
       </CardDescription>
     </div>
   );
@@ -282,9 +282,7 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
                           : "Nobody yet"}
                     </span>
                   </span>
-                  <span className="shrink-0 tabular-nums">
-                    {money(item.totalPriceCents, page.currency)}
-                  </span>
+                  <span className="shrink-0">{money(item.totalPriceCents, page.currency)}</span>
                 </button>
                 {my ? (
                   <div className="flex items-center gap-2 px-3 pb-3 pl-11 text-sm">
@@ -318,18 +316,16 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
       <Card className="sticky bottom-4 flex flex-col gap-1 shadow-md" aria-live="polite">
         <div className="flex items-baseline justify-between">
           <span className="text-sm text-slate">Your share, about</span>
-          <span className="text-xl font-semibold tabular-nums">
-            {money(share.totalCents, page.currency)}
-          </span>
+          <span className="text-xl font-semibold">{money(share.totalCents, page.currency)}</span>
         </div>
         <p className="text-xs text-slate">
           {money(share.itemsCents, page.currency)} in items
           {share.extrasCents !== 0
             ? ` + ${money(share.extrasCents, page.currency)} tax, tip and fees`
             : ""}
-          {" · "}
+          {", "}
           {saving ? "Saving…" : "Saved"}
-          {left > 0 ? ` · ${left} ${left === 1 ? "item" : "items"} unclaimed` : ""}
+          {left > 0 ? `, ${left} ${left === 1 ? "item" : "items"} unclaimed` : ""}
         </p>
       </Card>
     </>

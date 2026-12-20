@@ -212,7 +212,7 @@ export function HouseholdPanel({
       </ul>
 
       <div className="flex flex-col gap-2 border-t border-line pt-3">
-        <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate">
+        <h3 className="flex items-center gap-1.5 text-sm font-medium text-slate">
           <Plane className="size-3.5" aria-hidden /> Trips (come off utilities, not rent)
         </h3>
         {away.length > 0 ? (
@@ -221,7 +221,7 @@ export function HouseholdPanel({
               <li key={a.id} className="flex items-center justify-between gap-2">
                 <span>
                   {name(a.participantId)}: {formatDate(a.from)} – {formatDate(a.to)}
-                  {a.note ? <span className="text-slate"> · {a.note}</span> : null}
+                  {a.note ? <span className="text-slate">, {a.note}</span> : null}
                 </span>
                 {canEdit(a.participantId) ? (
                   <Button

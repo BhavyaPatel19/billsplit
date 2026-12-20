@@ -320,18 +320,17 @@ export function ReceiptsPanel({
                         </span>
                       ) : null}
                       <span className="text-xs text-slate">
-                        {r.createdAt.slice(0, 10)} · {formatBytes(r.sizeBytes)}
+                        {r.createdAt.slice(0, 10)}, {formatBytes(r.sizeBytes)}
                       </span>
                     </div>
                     {r.ocr ? (
                       <p className="mt-1 truncate text-sm font-medium">
                         {r.ocr.merchant ?? "Unknown merchant"}
                         {r.ocr.totalCents !== null
-                          ? ` · ${money(r.ocr.totalCents, r.ocr.currency ?? "USD")}`
+                          ? `, ${money(r.ocr.totalCents, r.ocr.currency ?? "USD")}`
                           : ""}
                         <span className="font-normal text-slate">
-                          {" "}
-                          · {r.ocr.items.length} {r.ocr.items.length === 1 ? "item" : "items"}
+                          , {r.ocr.items.length} {r.ocr.items.length === 1 ? "item" : "items"}
                         </span>
                       </p>
                     ) : null}

@@ -628,7 +628,7 @@ export function ExpenseForm({
                       />
                       {nameOf.get(pid)}
                     </span>
-                    <span className="text-right font-mono tabular-nums">
+                    <span className="text-right font-mono">
                       {money(amount, currency)}
                       {converted ? (
                         <span className="block text-xs text-slate">
@@ -641,7 +641,7 @@ export function ExpenseForm({
               </ul>
               <div className="flex justify-between border-t border-line pt-2 text-sm font-medium">
                 <span>Total</span>
-                <span className="text-right font-mono tabular-nums">
+                <span className="text-right font-mono">
                   {money(result.total, currency)}
                   {converted ? (
                     <span className="block text-xs" data-testid="converted-total">
@@ -816,7 +816,7 @@ function HouseholdOptions({
               <span>{nameOf.get(r.participantId) ?? "Someone"}</span>
               <span className="text-xs text-slate">
                 {daysFor(r)} of {length} days
-                {basis === "rent" && r.weight !== undefined ? ` · room weight ${r.weight}` : ""}
+                {basis === "rent" && r.weight !== undefined ? `, room weight ${r.weight}` : ""}
               </span>
             </li>
           ))}

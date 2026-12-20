@@ -13,7 +13,7 @@ import { filterHits, parseCategory } from "@/lib/search-filter";
 import { serverApi } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Search · BillSplit" };
+export const metadata = { title: "Search, BillSplit" };
 
 const inputClass =
   "h-10 rounded-md border border-line bg-surface px-3 text-sm focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/25";
@@ -241,7 +241,7 @@ export default async function SearchPage({
                         </p>
                         <p className="text-xs text-slate">
                           {r.date}
-                          {r.status === "needs_review" ? " · needs review" : ""}
+                          {r.status === "needs_review" ? ", needs review" : ""}
                         </p>
                         {r.matchedItems.length > 0 ? (
                           <p className="truncate text-xs text-slate">
@@ -250,7 +250,7 @@ export default async function SearchPage({
                         ) : null}
                       </div>
                       {r.totalCents !== null ? (
-                        <span className="shrink-0 font-mono text-sm tabular-nums">
+                        <span className="shrink-0 font-mono text-sm">
                           {money(
                             r.totalCents,
                             r.currency && /^[A-Z]{3}$/.test(r.currency)
