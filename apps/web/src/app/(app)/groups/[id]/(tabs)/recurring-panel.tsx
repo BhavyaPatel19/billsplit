@@ -90,7 +90,7 @@ export function RecurringPanel({
           Rent, Wi-Fi or utilities? Add an expense and pick a Repeat option, and it posts itself.
         </Card>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface dark:bg-ink">
+        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
           {items.map((r) => {
             const canManage = isOwner || r.createdById === meId;
             const isBusy = (a: Action) => busy === `${r.id}:${a}`;

@@ -14,7 +14,7 @@ import { money } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 const inputClass =
-  "h-9 w-full rounded-md border border-line bg-surface px-2 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25 dark:bg-ink";
+  "h-9 w-full rounded-md border border-line bg-surface px-2 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25";
 
 type Line = { key: number; name: string; amount: string };
 let lineKey = 0;

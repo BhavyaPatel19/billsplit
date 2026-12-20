@@ -190,7 +190,7 @@ export function ReceiptsPanel({
   const busy = uploading || addingSample !== null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div id="receipts" className="flex scroll-mt-24 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Receipts</h2>
         {uploadsEnabled ? (
@@ -277,7 +277,7 @@ export function ReceiptsPanel({
             : "No receipts yet. Add a sample above to see how scanning works."}
         </Card>
       ) : (
-        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface dark:bg-ink">
+        <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
           {receipts.map((r) => {
             const meta = STATUS_META[r.status];
             const StatusIcon = meta.Icon;

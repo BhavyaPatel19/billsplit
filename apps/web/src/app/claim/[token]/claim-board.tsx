@@ -293,7 +293,7 @@ export function ClaimBoard({ token, initial }: { token: string; initial: ClaimPa
                       id={`portion-${item.index}`}
                       value={my.percent === null ? "equal" : String(my.percent)}
                       onChange={(e) => setPortion(item.index, e.target.value)}
-                      className="h-8 rounded-md border border-line bg-surface px-2 text-sm dark:bg-ink"
+                      className="h-8 rounded-md border border-line bg-surface px-2 text-sm"
                     >
                       {PORTIONS.map((p) => (
                         <option key={p.value} value={p.value}>

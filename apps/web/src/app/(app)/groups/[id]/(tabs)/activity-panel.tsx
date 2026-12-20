@@ -57,7 +57,7 @@ export function ActivityPanel({
           Nothing has happened here yet.
         </p>
       ) : (
-        <ol className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface dark:bg-ink">
+        <ol className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
           {items.map((a) => {
             const actor = a.actorId ? memberAvatar(group.participants, a.actorId) : null;
             return (
@@ -77,7 +77,7 @@ export function ActivityPanel({
                   )}
                   {actor ? (
                     // Who did it, on a solid disc so the icon tile doesn't show through.
-                    <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-surface ring-2 ring-surface dark:bg-ink dark:ring-ink">
+                    <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-surface ring-2 ring-surface">
                       <Avatar name={actor.name} tone={actor.tone} size="xs" className="flex" />
                     </span>
                   ) : null}
