@@ -143,7 +143,7 @@ export function AccountSettings() {
         <a
           href="/api/me/export"
           download
-          className="inline-flex h-10 w-fit items-center gap-2 rounded-md border border-line bg-surface px-4 text-sm font-medium hover:bg-paper dark:bg-ink"
+          className="inline-flex h-10 w-fit items-center gap-2 rounded-md border border-line bg-surface px-4 text-sm font-medium hover:bg-paper"
         >
           <Download className="size-4" aria-hidden /> Download my data
         </a>
@@ -161,14 +161,14 @@ export function AccountSettings() {
             <input
               type="password"
               autoComplete="current-password"
-              className="h-10 rounded-md border border-line bg-surface px-3 text-sm dark:bg-ink"
+              className="h-10 rounded-md border border-line bg-surface px-3 text-sm"
               placeholder="Your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               aria-label="Your password"
             />
             <input
-              className="h-10 rounded-md border border-line bg-surface px-3 text-sm dark:bg-ink"
+              className="h-10 rounded-md border border-line bg-surface px-3 text-sm"
               placeholder='Type "delete" to confirm'
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}

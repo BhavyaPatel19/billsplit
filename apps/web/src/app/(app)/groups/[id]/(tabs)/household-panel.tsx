@@ -17,7 +17,7 @@ import { api, ApiClientError } from "@/lib/api-client";
 import { formatDate } from "@/lib/recurring";
 
 const inputClass =
-  "h-9 w-full rounded-md border border-line bg-surface px-2 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25 disabled:bg-paper disabled:text-slate dark:bg-ink";
+  "h-9 w-full rounded-md border border-line bg-surface px-2 text-sm focus:border-credit focus:outline-none focus:ring-2 focus:ring-cobalt/25 disabled:bg-paper disabled:text-slate";
 
 type RowDraft = { roomWeight: string; movedInOn: string; movedOutOn: string };
 const toDraft = (r: HouseholdResident): RowDraft => ({

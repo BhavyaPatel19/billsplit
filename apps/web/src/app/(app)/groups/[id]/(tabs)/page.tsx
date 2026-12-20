@@ -1,4 +1,4 @@
-import { MessageCircle, Plus, Receipt, Repeat, UserMinus } from "lucide-react";
+import { MessageCircle, Plus, Receipt, Repeat, ScanLine, UserMinus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -113,13 +113,25 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                   <Plus className="size-4" aria-hidden /> Add expense
                 </Button>
               </Link>
+              <Link href="#receipts">
+                <Button size="lg" variant="secondary">
+                  <ScanLine className="size-4" aria-hidden /> Scan receipt
+                </Button>
+              </Link>
             </>
           ) : (
-            <Link href={`/groups/${group.id}/expenses/new`}>
-              <Button size="lg">
-                <Plus className="size-4" aria-hidden /> Add expense
-              </Button>
-            </Link>
+            <>
+              <Link href={`/groups/${group.id}/expenses/new`}>
+                <Button size="lg">
+                  <Plus className="size-4" aria-hidden /> Add expense
+                </Button>
+              </Link>
+              <Link href="#receipts">
+                <Button size="lg" variant="secondary">
+                  <ScanLine className="size-4" aria-hidden /> Scan receipt
+                </Button>
+              </Link>
+            </>
           )
         }
       />
@@ -128,6 +140,15 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
       <section className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-8">
+          {/* Scanning a receipt is the main way in, so it sits above the list. */}
+          <ReceiptsPanel
+            group={group}
+            initialReceipts={receiptList.receipts}
+            uploadsEnabled={meta.features.receiptUploads}
+            samplesEnabled={meta.features.receiptSamples}
+            scansPerDay={meta.limits.receiptScansPerDay}
+          />
+
           <section aria-labelledby="expenses-heading" className="flex flex-col gap-4">
             <h2 id="expenses-heading" className="text-lg font-semibold">
               Expenses
@@ -245,14 +266,6 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
           <RecurringPanel group={group} initial={recurring.recurring} />
 
           <PantryPanel group={group} initial={pantry.runs} />
-
-          <ReceiptsPanel
-            group={group}
-            initialReceipts={receiptList.receipts}
-            uploadsEnabled={meta.features.receiptUploads}
-            samplesEnabled={meta.features.receiptSamples}
-            scansPerDay={meta.limits.receiptScansPerDay}
-          />
         </div>
 
         <div className="flex flex-col gap-8">
