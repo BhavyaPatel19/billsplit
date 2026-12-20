@@ -176,7 +176,7 @@ export function ClaimSharePanel({
                 key={p.id}
                 className="rounded-full bg-credit-soft px-2.5 py-0.5 text-xs font-medium text-credit"
               >
-                {p.name}, {p.lines}
+                {p.name}, {p.lines} {p.lines === 1 ? "item" : "items"}
               </li>
             ))}
           </ul>

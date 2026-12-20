@@ -84,11 +84,11 @@ test("sign up, group, invite, receipt, claims, split, settle", async ({ page, br
     const water = guestPage.getByRole("button", { name: /Sparkling Water/ });
     await water.click();
     await expect(water).toHaveAttribute("aria-pressed", "true");
-    await expect(guestPage.getByText(/· Saved/)).toBeVisible();
+    await expect(guestPage.getByText(/, Saved/)).toBeVisible();
 
     // The host sees the claim arrive live.
     await expect(page.getByText("1 of 3 lines claimed")).toBeVisible();
-    await expect(page.getByText("Casey · 1")).toBeVisible();
+    await expect(page.getByText("Casey, 1 item")).toBeVisible();
   });
 
   await test.step("Alice reviews and splits the items by tapping people", async () => {
