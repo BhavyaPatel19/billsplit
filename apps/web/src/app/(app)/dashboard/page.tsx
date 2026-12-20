@@ -33,7 +33,7 @@ function GroupTile({ p }: { p: GroupPosition }) {
         aria-label={`${p.name}: ${positionText(p)}`}
         className="flex min-h-18 items-center gap-3 rounded-panel border border-line bg-surface px-4 py-3 hover:border-ink/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt active:scale-[.99] motion-safe:transition-[transform,border-color] motion-safe:duration-(--d1)"
       >
-        <GroupBadge id={p.id} name={p.name} size="md" />
+        <GroupBadge id={p.id} name={p.name} size="md" morph />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-medium">{p.name}</span>
           <span className="block text-[13px] text-slate">
