@@ -57,7 +57,7 @@ export function GroupTabs({ groupId }: { groupId: string }) {
         <span
           ref={bar}
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-cobalt opacity-0 motion-safe:transition-[transform,width] motion-safe:duration-(--d2) motion-safe:ease-(--ease-snap)"
+          className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-ink opacity-0 motion-safe:transition-[transform,width] motion-safe:duration-(--d2) motion-safe:ease-(--ease-snap)"
         />
       </div>
     </nav>

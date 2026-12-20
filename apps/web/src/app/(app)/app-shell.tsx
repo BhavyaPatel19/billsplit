@@ -174,7 +174,7 @@ export function BottomTabs({ groups }: { groups: ShellGroup[] }) {
               aria-label="Add an expense"
               aria-haspopup={target ? undefined : "dialog"}
               onClick={() => (target ? router.push(target) : setPickingOn(pathname))}
-              className="flex size-13 -translate-y-1.5 items-center justify-center rounded-full bg-cobalt text-white dark:text-paper shadow-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt motion-safe:transition-transform motion-safe:duration-(--d1) active:scale-92"
+              className="flex size-13 -translate-y-1.5 items-center justify-center rounded-full bg-ink text-paper shadow-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt motion-safe:transition-transform motion-safe:duration-(--d1) active:scale-92"
             >
               <Plus aria-hidden className="size-6" strokeWidth={2.4} />
             </button>

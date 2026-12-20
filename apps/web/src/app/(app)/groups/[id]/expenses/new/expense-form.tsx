@@ -905,9 +905,7 @@ function SplitEditor({
               onClick={() => toggle(pid)}
               className={cn(
                 "rounded-full border px-3 py-1 text-sm transition-colors",
-                on
-                  ? "border-cobalt bg-cobalt text-white dark:text-paper"
-                  : "border-line text-slate hover:border-slate",
+                on ? "border-ink bg-ink text-paper" : "border-line text-slate hover:border-slate",
               )}
             >
               {nameOf.get(pid)}
