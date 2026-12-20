@@ -30,11 +30,12 @@ export function Avatar({
         "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold leading-none",
         tone.soft,
         SIZE[size],
+        "before:content-[attr(data-initials)]",
         className,
       )}
-    >
-      {initials(name)}
-    </span>
+      // Drawn by CSS, so the initials never join the row's text (the name is written beside it).
+      data-initials={initials(name)}
+    />
   );
 }
 
