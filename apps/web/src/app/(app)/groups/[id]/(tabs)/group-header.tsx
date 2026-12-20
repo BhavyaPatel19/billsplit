@@ -103,7 +103,7 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
         <ArrowLeft className="size-4" aria-hidden /> All groups
       </Link>
       <div className="flex items-center gap-3 sm:gap-4">
-        <GroupBadge id={group.id} name={group.name} size="lg" />
+        <GroupBadge id={group.id} name={group.name} size="lg" morph />
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
             {group.name}

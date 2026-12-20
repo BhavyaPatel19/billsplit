@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { initials, toneFor } from "@/lib/identity";
 import { cn } from "@/lib/utils";
 
@@ -12,14 +13,20 @@ export function GroupBadge({
   id,
   name,
   size = "md",
+  morph = false,
   className,
 }: {
   id: string;
   name: string;
   size?: keyof typeof SIZE;
+  /**
+   * Morph between pages: the dashboard tile's badge flies into the group header. Only one badge
+   * per group may morph on a page (duplicate names cancel the transition).
+   */
+  morph?: boolean;
   className?: string;
 }) {
-  return (
+  const badge = (
     <span
       aria-hidden
       className={cn(
@@ -32,4 +39,5 @@ export function GroupBadge({
       {initials(name)}
     </span>
   );
+  return morph ? <ViewTransition name={`group-${id}`}>{badge}</ViewTransition> : badge;
 }
