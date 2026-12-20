@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { TONES, initials, toneAt, toneFor } from "./identity";
+import { TONES, initials, memberAvatar, toneAt, toneFor } from "./identity";
+
+describe("memberAvatar", () => {
+  const people = [
+    { id: "a", displayName: "Arnav Shah" },
+    { id: "b", displayName: "Meet Parikh" },
+  ];
+  it("gives a member their name and the tone of their place in the group", () => {
+    expect(memberAvatar(people, "b")).toEqual({ name: "Meet Parikh", tone: TONES[1] });
+  });
+  it("gives nothing for someone who left", () => {
+    expect(memberAvatar(people, "gone")).toBeNull();
+  });
+});
 
 describe("initials", () => {
   it("takes first and last word", () => {

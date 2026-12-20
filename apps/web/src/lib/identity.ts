@@ -52,6 +52,18 @@ export function toneAt(i: number): Tone {
   return TONES[((i % TONES.length) + TONES.length) % TONES.length]!;
 }
 
+/**
+ * A group member's avatar: their name, and the tone of their place in the group, so the same
+ * person has the same colour on every page of that group. Null for someone no longer listed.
+ */
+export function memberAvatar(
+  participants: readonly { id: string; displayName: string }[],
+  id: string,
+): { name: string; tone: Tone } | null {
+  const i = participants.findIndex((p) => p.id === id);
+  return i < 0 ? null : { name: participants[i]!.displayName, tone: toneAt(i) };
+}
+
 /** A stable tone for an id (a group): the same group is the same colour everywhere. */
 export function toneFor(id: string): Tone {
   let h = 0;

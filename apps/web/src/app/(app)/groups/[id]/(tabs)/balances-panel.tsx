@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SettlementSchema, type BalancesResponse, type GroupDetail } from "@billsplit/contracts";
 import { Alert } from "@/components/ui/alert";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { api, ApiClientError } from "@/lib/api-client";
+import { memberAvatar } from "@/lib/identity";
 import { money } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +33,10 @@ export function BalancesPanel({
     return p ? (p.isMe ? "You" : p.displayName) : "Someone";
   };
   const fmt = (n: number) => money(n, balances.currency);
+  const face = (pid: string, size: "xs" | "sm") => {
+    const a = memberAvatar(group.participants, pid);
+    return a ? <Avatar name={a.name} tone={a.tone} size={size} /> : null;
+  };
 
   const record = async (fromId: string, toId: string, amountCents: number) => {
     const key = `${fromId}-${toId}-${amountCents}`;
@@ -75,10 +81,16 @@ export function BalancesPanel({
           {people.map((b) => (
             <li
               key={b.participantId}
-              className="flex items-baseline justify-between gap-3 py-2 text-sm"
+              className="flex items-center justify-between gap-3 py-2 text-sm"
             >
-              <span className={cn("truncate", b.participantId === me && "font-semibold")}>
-                {name(b.participantId)}
+              <span
+                className={cn(
+                  "flex min-w-0 items-center gap-2.5",
+                  b.participantId === me && "font-semibold",
+                )}
+              >
+                {face(b.participantId, "sm")}
+                <span className="truncate">{name(b.participantId)}</span>
               </span>
               <span
                 className={cn(
@@ -140,17 +152,31 @@ export function BalancesPanel({
                           mine ? "border-line bg-surface" : "border-transparent",
                         )}
                       >
-                        <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-                          <span className={cn(t.fromId === me && "font-semibold")}>
-                            {name(t.fromId)}
-                          </span>
-                          <ArrowRight className="size-3.5 text-slate" aria-label="pays" />
-                          <span className={cn(t.toId === me && "font-semibold")}>
-                            {name(t.toId)}
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1.5",
+                                t.fromId === me && "font-semibold",
+                              )}
+                            >
+                              {face(t.fromId, "xs")}
+                              {name(t.fromId)}
+                            </span>
+                            <ArrowRight className="size-3.5 text-slate" aria-label="pays" />
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1.5",
+                                t.toId === me && "font-semibold",
+                              )}
+                            >
+                              {face(t.toId, "xs")}
+                              {name(t.toId)}
+                            </span>
                           </span>
                           <span
                             className={cn(
-                              "font-semibold",
+                              "text-[15px] font-semibold",
                               t.fromId === me && "text-debit",
                               t.toId === me && "text-credit",
                             )}

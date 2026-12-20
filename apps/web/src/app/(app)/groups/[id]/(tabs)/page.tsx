@@ -14,8 +14,10 @@ import {
 } from "@billsplit/contracts";
 import { BalanceSlip } from "@/components/ui/balance-slip";
 import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
 import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { fetchMeta } from "@/lib/api";
+import { memberAvatar } from "@/lib/identity";
 import { byMonth, myNet } from "@/lib/ledger";
 import { money } from "@/lib/money";
 import { serverApi } from "@/lib/server-api";
@@ -140,7 +142,8 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               <div className="flex flex-col gap-6">
                 {months.map((m) => (
                   <section key={m.month} aria-label={m.label} className="flex flex-col gap-2">
-                    <div className="flex items-baseline justify-between gap-3 px-1 text-sm">
+                    {/* Sticks under the 56px top bar while its month scrolls past. */}
+                    <div className="sticky top-14 z-10 -mx-1 flex items-baseline justify-between gap-3 bg-paper/90 px-2 py-2 text-sm backdrop-blur-md">
                       <h3 className="font-semibold">{m.label}</h3>
                       <p className="text-slate">
                         {money(m.totalCents, group.currency)} total
@@ -157,11 +160,12 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                     <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
                       {m.expenses.map((e) => {
                         const net = myNet(e, me);
+                        const payer = memberAvatar(group.participants, e.payerId);
                         return (
                           <li key={e.id}>
                             <Link
                               href={`/groups/${group.id}/expenses/${e.id}`}
-                              className="grid grid-cols-[3rem_auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt"
+                              className="grid grid-cols-[3rem_auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt active:scale-[.99] motion-safe:transition-[background-color,transform] motion-safe:duration-(--d1)"
                             >
                               <span className="text-xs leading-tight text-slate">
                                 {new Date(`${e.spentOn}T00:00:00Z`).toLocaleDateString("en-US", {
@@ -170,7 +174,20 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                                   timeZone: "UTC",
                                 })}
                               </span>
-                              <ExpenseIcon description={e.description} category={e.category} />
+                              <span className="relative">
+                                <ExpenseIcon description={e.description} category={e.category} />
+                                {payer ? (
+                                  // A solid disc under the see-through soft tone, so the tile doesn't show through.
+                                  <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-surface ring-2 ring-surface">
+                                    <Avatar
+                                      name={payer.name}
+                                      tone={payer.tone}
+                                      size="xs"
+                                      className="flex"
+                                    />
+                                  </span>
+                                ) : null}
+                              </span>
                               <span className="min-w-0">
                                 <span className="flex items-center gap-1.5 text-sm font-medium">
                                   <span className="truncate">{e.description}</span>
