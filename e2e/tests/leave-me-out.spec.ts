@@ -86,7 +86,11 @@ test("ask to be left out of an expense, and the payer takes you off", async ({ p
     await bobPage.reload();
     await expect(bobPage.getByText("Not included")).toBeVisible();
     await bobPage.goto(groupPath);
-    await expect(bobPage.getByText("You're settled up")).toBeVisible();
+    // The balance slip writes its line twice: plain for screen readers, and per character for
+    // the rising animation. Either copy proves the balance.
+    await expect(
+      bobPage.getByRole("region", { name: "Your balance" }).getByText("You're settled up").first(),
+    ).toBeVisible();
   });
 
   await bobContext.close();
