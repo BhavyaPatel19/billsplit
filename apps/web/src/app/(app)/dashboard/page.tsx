@@ -130,7 +130,9 @@ export default async function DashboardPage({
             </p>
           ) : null}
         </div>
-        <CreateGroupForm />
+        <div id="new-group" className="scroll-mt-20">
+          <CreateGroupForm />
+        </div>
       </section>
 
       {requests.length > 0 ? (
