@@ -14,10 +14,12 @@ import {
   type Participant,
 } from "@billsplit/contracts";
 import { Alert } from "@/components/ui/alert";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { api, ApiClientError } from "@/lib/api-client";
+import { toneAt } from "@/lib/identity";
 
 export function MembersPanel({ group }: { group: GroupDetail }) {
   const router = useRouter();
@@ -83,9 +85,10 @@ export function MembersPanel({ group }: { group: GroupDetail }) {
       {error ? <Alert tone="error">{error}</Alert> : null}
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       <ul className="flex flex-col divide-y divide-line">
-        {group.participants.map((p) => (
+        {group.participants.map((p, i) => (
           <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-            <div className="min-w-0">
+            <Avatar name={p.displayName} tone={toneAt(i)} size="md" />
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">
                 {p.displayName}
                 {p.isMe ? <span className="text-slate"> (you)</span> : null}

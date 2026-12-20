@@ -110,7 +110,7 @@ export function RecurringPanel({
                       </span>
                     </p>
                     <p className="text-xs text-slate">
-                      {money(r.totalCents, r.currency)} · {describeCadence(r)}
+                      {money(r.totalCents, r.currency)}, {describeCadence(r)}
                       {r.endOn ? ` until ${formatDate(r.endOn)}` : ""}
                     </p>
                     <p className="text-xs text-slate">
@@ -119,7 +119,7 @@ export function RecurringPanel({
                         : r.status === "ended"
                           ? "No more postings"
                           : "Not posting while paused"}
-                      {` · posted ${r.postedCount}× · set up by ${name(r.createdById)}`}
+                      {`, posted ${r.postedCount}×, set up by ${name(r.createdById)}`}
                     </p>
                   </div>
                   {canManage ? (

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
@@ -17,6 +17,10 @@ export const metadata: Metadata = {
   description:
     "Split bills with friends and roommates. Photograph a receipt, tap who had what, settle up.",
 };
+
+// "cover" lets the page run under the phone's home bar, so the bottom tab bar can pad itself
+// with env(safe-area-inset-bottom) and sit flush.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Reading the request makes every page render per request, which the CSP nonce needs: a

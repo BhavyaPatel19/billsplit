@@ -107,7 +107,7 @@ export default async function ExpensePage({
           className="receipt mx-auto w-full max-w-md bg-surface px-7 py-10 font-mono text-[13px] text-ink shadow-[0_18px_40px_-24px_rgb(0_0_0/0.35)] ring-1 ring-line lg:sticky lg:top-8"
         >
           <header className="flex flex-col items-center gap-1 border-b border-dashed border-ink/25 pb-5 text-center">
-            <span className="text-[11px] uppercase tracking-[0.2em] text-slate">{group.name}</span>
+            <span className="text-[13px] text-slate">{group.name}</span>
             <ExpenseIcon
               description={expense.description}
               category={expense.category}
@@ -153,7 +153,7 @@ export default async function ExpensePage({
           </ul>
 
           <div className="mt-8 flex justify-center">
-            <span className="-rotate-6 rounded-md border-2 border-cobalt px-4 py-1.5 text-center font-sans text-sm font-bold uppercase tracking-[0.18em] text-cobalt">
+            <span className="-rotate-6 rounded-md border-2 border-cobalt px-4 py-1.5 text-center font-sans text-sm font-bold tracking-[-0.01em] text-cobalt">
               Paid by {name(expense.payerId)}
             </span>
           </div>

@@ -1,17 +1,19 @@
-import { ArrowLeft, ScanLine, Search } from "lucide-react";
+import { ScanLine, Search } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GroupDetailSchema, SearchResponseSchema } from "@billsplit/contracts";
+import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
 import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { ICON_LABELS, iconByKey } from "@/lib/expense-icon";
+import { memberAvatar } from "@/lib/identity";
 import { CATEGORY_LABELS, isIsoDate } from "@/lib/insights";
 import { money } from "@/lib/money";
 import { filterHits, parseCategory } from "@/lib/search-filter";
 import { serverApi } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Search · BillSplit" };
+export const metadata = { title: "Search, BillSplit" };
 
 const inputClass =
   "h-10 rounded-md border border-line bg-surface px-3 text-sm focus:border-cobalt focus:outline-none focus:ring-2 focus:ring-cobalt/25";
@@ -75,13 +77,7 @@ export default async function SearchPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href={`/groups/${group.id}`}
-        className="inline-flex items-center gap-1 text-sm text-slate hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {group.name}
-      </Link>
-      <h1 className="text-4xl font-semibold tracking-[-0.03em]">Search {group.name}</h1>
+      <h2 className="text-3xl font-semibold tracking-[-0.03em]">Search</h2>
 
       <form className="flex flex-wrap items-end gap-3" method="get" role="search">
         <label className={`${labelClass} relative w-full`}>
@@ -187,30 +183,43 @@ export default async function SearchPage({
             <section className="flex flex-col gap-3">
               <h2 className="text-lg font-semibold">Expenses</h2>
               <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
-                {filtered.visible.map((e) => (
-                  <li key={e.id}>
-                    <Link
-                      href={`/groups/${group.id}/expenses/${e.id}`}
-                      className="flex items-center gap-3 px-4 py-3 hover:bg-paper"
-                    >
-                      <ExpenseIcon description={e.description} category={e.category} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{e.description}</p>
-                        <p className="text-xs text-slate">
-                          {e.spentOn} · {CATEGORY_LABELS[e.category]} · {name(e.payerId)} paid
-                        </p>
-                        {e.matchedItems.length > 0 ? (
-                          <p className="truncate text-xs text-slate">
-                            Items: {e.matchedItems.join(", ")}
+                {filtered.visible.map((e) => {
+                  const payer = memberAvatar(group.participants, e.payerId);
+                  return (
+                    <li key={e.id}>
+                      <Link
+                        href={`/groups/${group.id}/expenses/${e.id}`}
+                        className="flex items-center gap-3 px-4 py-3 hover:bg-paper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalt active:scale-[.99] motion-safe:transition-[background-color,transform] motion-safe:duration-(--d1)"
+                      >
+                        <span className="relative">
+                          <ExpenseIcon description={e.description} category={e.category} />
+                          {payer ? (
+                            <span className="absolute -bottom-1.5 -right-1.5 rounded-full bg-surface ring-2 ring-surface">
+                              <Avatar
+                                name={payer.name}
+                                tone={payer.tone}
+                                size="xs"
+                                className="flex"
+                              />
+                            </span>
+                          ) : null}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{e.description}</p>
+                          <p className="text-xs text-slate">
+                            {name(e.payerId)} paid, {e.spentOn}, {CATEGORY_LABELS[e.category]}
                           </p>
-                        ) : null}
-                      </div>
-                      <span className="shrink-0 font-mono text-sm tabular-nums">
-                        {money(e.totalCents, e.currency)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                          {e.matchedItems.length > 0 ? (
+                            <p className="truncate text-xs text-slate">
+                              Items: {e.matchedItems.join(", ")}
+                            </p>
+                          ) : null}
+                        </div>
+                        <span className="shrink-0 text-sm">{money(e.totalCents, e.currency)}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ) : null}
@@ -232,7 +241,7 @@ export default async function SearchPage({
                         </p>
                         <p className="text-xs text-slate">
                           {r.date}
-                          {r.status === "needs_review" ? " · needs review" : ""}
+                          {r.status === "needs_review" ? ", needs review" : ""}
                         </p>
                         {r.matchedItems.length > 0 ? (
                           <p className="truncate text-xs text-slate">
@@ -241,7 +250,7 @@ export default async function SearchPage({
                         ) : null}
                       </div>
                       {r.totalCents !== null ? (
-                        <span className="shrink-0 font-mono text-sm tabular-nums">
+                        <span className="shrink-0 font-mono text-sm">
                           {money(
                             r.totalCents,
                             r.currency && /^[A-Z]{3}$/.test(r.currency)

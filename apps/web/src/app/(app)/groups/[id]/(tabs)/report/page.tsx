@@ -1,5 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
-import Link from "next/link";
+import { Download } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ReportSchema } from "@billsplit/contracts";
 import { money } from "@/lib/money";
@@ -31,21 +30,14 @@ export default async function ReportPage({
   const fmt = (c: number) => money(c, report.currency);
   const name = (pid: string) =>
     report.people.find((p) => p.participantId === pid)?.name ?? "Former member";
-  const signed = (c: number) =>
-    cn("font-mono tabular-nums", c > 0 && "text-credit", c < 0 && "text-debit");
+  const signed = (c: number) => cn("font-mono", c > 0 && "text-credit", c < 0 && "text-debit");
   const th = "px-3 py-2 text-left text-xs font-medium text-slate";
   const td = "px-3 py-2";
 
   return (
     <div className="flex flex-col gap-6 print:gap-4">
-      <Link
-        href={`/groups/${id}`}
-        className="inline-flex items-center gap-1 text-sm text-slate hover:underline print:hidden"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {report.groupName}
-      </Link>
       <div className="print:hidden">
-        <h1 className="text-4xl font-semibold tracking-[-0.03em]">Move-out report</h1>
+        <h2 className="text-3xl font-semibold tracking-[-0.03em]">Move-out report</h2>
         <p className="text-slate">
           A statement of everything shared in {report.groupName}. Print it, or send the CSV to your
           landlord or flatmates.
@@ -143,18 +135,10 @@ export default async function ReportPage({
                 {report.people.map((p) => (
                   <tr key={p.participantId} className="border-b border-line/60">
                     <td className={td}>{p.name}</td>
-                    <td className={cn(td, "text-right font-mono tabular-nums")}>
-                      {fmt(p.paidCents)}
-                    </td>
-                    <td className={cn(td, "text-right font-mono tabular-nums")}>
-                      {fmt(p.owedCents)}
-                    </td>
-                    <td className={cn(td, "text-right font-mono tabular-nums")}>
-                      {fmt(p.sentCents)}
-                    </td>
-                    <td className={cn(td, "text-right font-mono tabular-nums")}>
-                      {fmt(p.receivedCents)}
-                    </td>
+                    <td className={cn(td, "text-right font-mono")}>{fmt(p.paidCents)}</td>
+                    <td className={cn(td, "text-right font-mono")}>{fmt(p.owedCents)}</td>
+                    <td className={cn(td, "text-right font-mono")}>{fmt(p.sentCents)}</td>
+                    <td className={cn(td, "text-right font-mono")}>{fmt(p.receivedCents)}</td>
                     <td className={cn(td, "text-right", signed(p.balanceCents))}>
                       {p.balanceCents > 0 ? "gets back " : p.balanceCents < 0 ? "owes " : ""}
                       {fmt(Math.abs(p.balanceCents))}
@@ -175,7 +159,7 @@ export default async function ReportPage({
                 {report.settleUp.map((t) => (
                   <li key={`${t.fromId}-${t.toId}`}>
                     {name(t.fromId)} pays {name(t.toId)}{" "}
-                    <span className="font-mono font-medium tabular-nums">{fmt(t.amountCents)}</span>
+                    <span className="font-mono font-medium">{fmt(t.amountCents)}</span>
                   </li>
                 ))}
               </ul>
@@ -210,13 +194,11 @@ export default async function ReportPage({
                     <td className={cn(td, "whitespace-nowrap")}>{e.spentOn}</td>
                     <td className={td}>{e.description}</td>
                     <td className={td}>{name(e.payerId)}</td>
-                    <td className={cn(td, "text-right font-mono tabular-nums")}>
-                      {fmt(e.totalCents)}
-                    </td>
+                    <td className={cn(td, "text-right font-mono")}>{fmt(e.totalCents)}</td>
                     {report.people.map((p) => (
                       <td
                         key={p.participantId}
-                        className={cn(td, "text-right font-mono tabular-nums text-slate")}
+                        className={cn(td, "text-right font-mono text-slate")}
                       >
                         {e.shares[p.participantId] ? fmt(e.shares[p.participantId]!) : "–"}
                       </td>
@@ -242,7 +224,7 @@ export default async function ReportPage({
                     <span className="text-slate">{p.on}</span> {name(p.fromId)} paid {name(p.toId)}
                     {p.note ? <span className="text-slate">, {p.note}</span> : null}
                   </span>
-                  <span className="font-mono tabular-nums">{fmt(p.amountCents)}</span>
+                  <span className="font-mono">{fmt(p.amountCents)}</span>
                 </li>
               ))}
             </ul>

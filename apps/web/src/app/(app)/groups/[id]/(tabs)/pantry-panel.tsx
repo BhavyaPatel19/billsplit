@@ -215,7 +215,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
             <div>
               <p className="text-sm font-medium">{run.description}</p>
               <p className="text-xs text-slate">
-                {name(run.payerId)} paid {money(run.totalCents, run.currency)} · {run.boughtOn}
+                {name(run.payerId)} paid {money(run.totalCents, run.currency)}, {run.boughtOn}
               </p>
             </div>
             {canManage(run) ? (
@@ -247,7 +247,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
                     <p className="text-xs text-slate">
                       {money(item.amountCents, run.currency)}
                       {others.length
-                        ? ` · ${others.map((u) => `${name(u.participantId)} ${u.units}`).join(", ")}`
+                        ? `, ${others.map((u) => `${name(u.participantId)} ${u.units}`).join(", ")}`
                         : ""}
                     </p>
                   </div>
@@ -263,7 +263,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
                     </Button>
                     <span
                       className={cn(
-                        "w-6 text-center font-mono text-sm tabular-nums",
+                        "w-6 text-center font-mono text-sm",
                         mine === 0 && "text-slate",
                       )}
                       aria-label="Units you used"
@@ -295,7 +295,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
         <ul className="flex flex-col gap-1 text-xs text-slate">
           {settled.map((run) => (
             <li key={run.id}>
-              {run.description} settled ·{" "}
+              {run.description} settled,{" "}
               {run.expenseId ? (
                 <Link
                   href={`/groups/${group.id}/expenses/${run.expenseId}`}

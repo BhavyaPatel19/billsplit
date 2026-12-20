@@ -23,7 +23,8 @@ test("ask to be left out of an expense, and the payer takes you off", async ({ p
     await expect(page).toHaveURL(/\/groups\/[0-9a-f-]{36}$/);
     groupPath = new URL(page.url()).pathname;
 
-    await page.getByRole("button", { name: "Invite link" }).click();
+    await page.getByRole("button", { name: "More options" }).click();
+    await page.getByRole("menuitem", { name: "Invite link" }).click();
     const inviteUrl = await page.getByText(/\/join\//).innerText();
     await bobPage.goto(inviteUrl);
     await bobPage.getByRole("button", { name: "Create an account to join" }).click();
@@ -85,7 +86,11 @@ test("ask to be left out of an expense, and the payer takes you off", async ({ p
     await bobPage.reload();
     await expect(bobPage.getByText("Not included")).toBeVisible();
     await bobPage.goto(groupPath);
-    await expect(bobPage.getByText("You're settled up")).toBeVisible();
+    // The balance slip writes its line twice: plain for screen readers, and per character for
+    // the rising animation. Either copy proves the balance.
+    await expect(
+      bobPage.getByRole("region", { name: "Your balance" }).getByText("You're settled up").first(),
+    ).toBeVisible();
   });
 
   await bobContext.close();

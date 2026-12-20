@@ -1,5 +1,3 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GroupDetailSchema, INSIGHTS_MAX_MONTHS, InsightsSchema } from "@billsplit/contracts";
 import { SplitRibbon } from "@/components/ui/split-ribbon";
@@ -68,16 +66,9 @@ export default async function InsightsPage({
 
   return (
     <div className="flex flex-col gap-10">
-      <Link
-        href={`/groups/${group.id}`}
-        className="inline-flex items-center gap-1 self-start text-sm text-slate hover:text-ink"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {group.name}
-      </Link>
-
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-sm text-slate">Insights, {period}</h1>
+          <h2 className="text-sm text-slate">Insights, {period}</h2>
           <p className="text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">
             {fmt(insights.totalCents)}
           </p>

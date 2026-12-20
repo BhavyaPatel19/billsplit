@@ -26,7 +26,7 @@ test("sign up, group, invite, receipt, claims, split, settle", async ({ page, br
   const transferRow = (p: Page, from: string, to: string) =>
     p
       .getByRole("listitem")
-      .filter({ hasText: new RegExp(`^${from}\\s*${to}`) })
+      .filter({ hasText: new RegExp(`${from}.*${to}`) })
       .filter({ has: p.getByRole("button", { name: "Mark as paid" }) });
 
   await test.step("Alice signs up and verifies her email", async () => {
@@ -45,7 +45,8 @@ test("sign up, group, invite, receipt, claims, split, settle", async ({ page, br
   });
 
   await test.step("Bob joins with an invite link", async () => {
-    await page.getByRole("button", { name: "Invite link" }).click();
+    await page.getByRole("button", { name: "More options" }).click();
+    await page.getByRole("menuitem", { name: "Invite link" }).click();
     const inviteUrl = await page.getByText(/\/join\//).innerText();
 
     await bobPage.goto(inviteUrl);
@@ -83,11 +84,11 @@ test("sign up, group, invite, receipt, claims, split, settle", async ({ page, br
     const water = guestPage.getByRole("button", { name: /Sparkling Water/ });
     await water.click();
     await expect(water).toHaveAttribute("aria-pressed", "true");
-    await expect(guestPage.getByText(/· Saved/)).toBeVisible();
+    await expect(guestPage.getByText(/, Saved/)).toBeVisible();
 
     // The host sees the claim arrive live.
     await expect(page.getByText("1 of 3 lines claimed")).toBeVisible();
-    await expect(page.getByText("Casey · 1")).toBeVisible();
+    await expect(page.getByText("Casey, 1 item")).toBeVisible();
   });
 
   await test.step("Alice reviews and splits the items by tapping people", async () => {

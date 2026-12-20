@@ -114,7 +114,7 @@ export function AccountSettings() {
                       ) : null}
                       <span className="block text-xs text-slate">
                         Since {new Date(s.createdAt).toLocaleDateString()}
-                        {s.ipAddress ? ` · ${s.ipAddress}` : ""}
+                        {s.ipAddress ? `, ${s.ipAddress}` : ""}
                       </span>
                     </span>
                   </span>

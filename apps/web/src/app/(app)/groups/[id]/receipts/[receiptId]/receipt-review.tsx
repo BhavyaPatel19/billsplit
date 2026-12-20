@@ -276,8 +276,8 @@ export function ReceiptReview({
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden />
                 Totals match
               </span>
-              <span className="tabular-nums font-medium">
-                Items {money(evaluation.reconciliation.itemsSumCents, displayCurrency)} · Total{" "}
+              <span className="font-medium">
+                Items {money(evaluation.reconciliation.itemsSumCents, displayCurrency)}, total{" "}
                 {money(evaluation.reconciliation.computedTotalCents, displayCurrency)}
               </span>
             </div>
@@ -291,15 +291,15 @@ export function ReceiptReview({
                   {evaluation.reconciliation.reason ?? "Totals do not match"}
                 </span>
                 {evaluation.reconciliation.discrepancyCents !== null ? (
-                  <span className="tabular-nums">
+                  <span>
                     Delta {evaluation.reconciliation.discrepancyCents >= 0 ? "+" : ""}
                     {money(evaluation.reconciliation.discrepancyCents, displayCurrency)}
                   </span>
                 ) : null}
               </div>
-              <p className="text-xs opacity-90 tabular-nums">
-                Items sum: {money(evaluation.reconciliation.itemsSumCents, displayCurrency)} ·
-                Computed total:{" "}
+              <p className="text-xs opacity-90">
+                Items sum: {money(evaluation.reconciliation.itemsSumCents, displayCurrency)},
+                computed total:{" "}
                 {money(evaluation.reconciliation.computedTotalCents, displayCurrency)}
               </p>
             </div>

@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AssistantStateSchema, GroupDetailSchema, ReportSchema } from "@billsplit/contracts";
@@ -6,7 +6,6 @@ import { money } from "@/lib/money";
 import { serverApi } from "@/lib/server-api";
 import { standingSentence, summarise } from "@/lib/summary";
 import { cn } from "@/lib/utils";
-import { AskBox } from "./ask-box";
 
 export const metadata = { title: "Summary · BillSplit" };
 
@@ -29,15 +28,8 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="flex flex-col gap-10">
-      <Link
-        href={`/groups/${id}`}
-        className="inline-flex items-center gap-1 text-sm text-slate hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {report.groupName}
-      </Link>
-
       <header>
-        <h1 className="text-4xl font-semibold tracking-[-0.03em]">Summary</h1>
+        <h2 className="text-3xl font-semibold tracking-[-0.03em]">Summary</h2>
         <p className="text-slate">
           {s.expenseCount === 1 ? "1 expense" : `${s.expenseCount} expenses`} in {report.groupName},{" "}
           {fmt(s.totalCents)} in all. That&rsquo;s about {fmt(s.averageShareCents)} for each person
@@ -83,7 +75,22 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
         </section>
       ) : null}
 
-      {assistant?.available ? <AskBox groupId={id} initial={assistant} /> : null}
+      {assistant?.available ? (
+        <Link
+          href={`/groups/${id}/ask`}
+          className="group flex items-center gap-3 self-start rounded-panel border border-line bg-surface px-4 py-3 hover:border-cobalt/40 focus-visible:outline-2 focus-visible:outline-cobalt"
+        >
+          <Sparkles className="size-5 text-cobalt" aria-hidden />
+          <span>
+            <span className="block font-medium">Ask about this group</span>
+            <span className="block text-sm text-slate">Questions in your own words</span>
+          </span>
+          <ArrowRight
+            className="size-4 text-slate motion-safe:transition-transform motion-safe:duration-(--d2) group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </Link>
+      ) : null}
 
       <section aria-labelledby="open" className="flex flex-col gap-3">
         <h2 id="open" className="text-xl font-semibold">
