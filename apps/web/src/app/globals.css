@@ -202,6 +202,40 @@ body {
   }
 }
 
+/*
+ * The balance slip. A mask cuts the zigzag edge, and a mask also clips box-shadow, so the slip's
+ * shadow is a drop-shadow filter on its wrapper: it follows the teeth.
+ */
+.slip-shadow {
+  filter: drop-shadow(0 1px 1px rgb(22 27 38 / 0.05)) drop-shadow(0 10px 18px rgb(22 27 38 / 0.1));
+}
+
+@media (prefers-color-scheme: dark) {
+  .slip-shadow {
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.45)) drop-shadow(0 12px 22px rgb(0 0 0 / 0.5));
+  }
+}
+
+/* The slip prints down out of the top bar. */
+@keyframes slip-print {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* A rubber stamp lands: big and faint, then down to size with a little spring. */
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .reel {

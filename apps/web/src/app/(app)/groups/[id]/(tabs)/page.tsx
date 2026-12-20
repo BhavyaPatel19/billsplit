@@ -12,6 +12,7 @@ import {
   ReceiptListResponseSchema,
   RecurringListResponseSchema,
 } from "@billsplit/contracts";
+import { BalanceSlip } from "@/components/ui/balance-slip";
 import { Button } from "@/components/ui/button";
 import { ExpenseIcon } from "@/components/ui/expense-icon";
 import { fetchMeta } from "@/lib/api";
@@ -83,39 +84,43 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex flex-col gap-8">
-      <section
-        aria-label="Your position"
-        className="flex flex-wrap items-end justify-between gap-6"
-      >
-        <div className="flex flex-col gap-1">
-          <p
-            className={cn(
-              "text-4xl font-semibold tracking-tight sm:text-5xl",
-              myBalance > 0 && "text-credit",
-              myBalance < 0 && "text-debit",
-            )}
-          >
-            {myBalance > 0
-              ? `You're owed ${money(myBalance, balances.currency)}`
-              : myBalance < 0
-                ? `You owe ${money(-myBalance, balances.currency)}`
-                : "You're settled up"}
-          </p>
-          <p className="text-sm text-slate">
+      <BalanceSlip
+        className="md:max-w-xl"
+        label={`Your balance in ${group.name}`}
+        lead={myBalance > 0 ? "You're owed" : myBalance < 0 ? "You owe" : "You're settled up"}
+        amount={myBalance === 0 ? undefined : money(Math.abs(myBalance), balances.currency)}
+        tone={myBalance > 0 ? "credit" : myBalance < 0 ? "debit" : "settled"}
+        note={
+          <>
             {money(spentCents, group.currency)} spent across {list.expenses.length}{" "}
             {list.expenses.length === 1 ? "bill" : "bills"}
             {months.length > 1
               ? `, ${months[months.length - 1]!.label} to ${months[0]!.label}`
               : ""}
             .
-          </p>
-        </div>
-        <Link href={`/groups/${group.id}/expenses/new`}>
-          <Button size="lg">
-            <Plus className="size-4" aria-hidden /> Add expense
-          </Button>
-        </Link>
-      </section>
+          </>
+        }
+        actions={
+          myBalance < 0 ? (
+            <>
+              <Link href="#settle-up">
+                <Button size="lg">Settle up</Button>
+              </Link>
+              <Link href={`/groups/${group.id}/expenses/new`}>
+                <Button size="lg" variant="secondary">
+                  <Plus className="size-4" aria-hidden /> Add expense
+                </Button>
+              </Link>
+            </>
+          ) : (
+            <Link href={`/groups/${group.id}/expenses/new`}>
+              <Button size="lg">
+                <Plus className="size-4" aria-hidden /> Add expense
+              </Button>
+            </Link>
+          )
+        }
+      />
 
       <BalancesPanel group={group} balances={balances} />
 
