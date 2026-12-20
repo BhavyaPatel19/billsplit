@@ -202,6 +202,31 @@ body {
   }
 }
 
+/* "Thinking…": a light band sweeps across the text, instead of the whole line pulsing. */
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shimmer-text {
+    background: linear-gradient(
+        90deg,
+        var(--slate) 0%,
+        var(--slate) 40%,
+        var(--ink) 50%,
+        var(--slate) 60%,
+        var(--slate) 100%
+      )
+      0 0 / 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .reel {
