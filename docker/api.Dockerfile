@@ -4,7 +4,7 @@
 ARG NODE_VERSION=24
 FROM node:${NODE_VERSION}-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
-RUN corepack enable && corepack prepare pnpm@12.3.4 --activate
+RUN corepack enable && corepack prepare pnpm@12.10.0 --activate
 WORKDIR /repo
 
 # ---- install + build ---------------------------------------------------------
