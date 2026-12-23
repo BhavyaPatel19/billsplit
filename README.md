@@ -2,22 +2,21 @@
 
 [![CI](https://github.com/BhavyaPatel19/billsplit/actions/workflows/ci.yml/badge.svg)](https://github.com/BhavyaPatel19/billsplit/actions/workflows/ci.yml)
 
-Split bills with friends and roommates: photograph a receipt, let the app read the items, tap who had what (down to "one bite" of the fries), and settle up.
+BillSplit is a web app for splitting shared expenses. It reads a receipt photo into line items, lets each person claim what they had, allocates tax and tip proportionally, and works out who owes whom.
 
-**Live: [3.13.207.26.sslip.io](https://3.13.207.26.sslip.io)** (one small ARM server on AWS, deployed from `main` by GitHub Actions)
+**Live: [3.13.207.26.sslip.io](https://3.13.207.26.sslip.io)** (hosted on AWS and deployed from `main` by GitHub Actions)
 
 [![Scanning a dinner receipt, a friend claiming items from a phone, splitting the rest and seeing each share](docs/images/demo.gif)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)
 
-**[Watch the full demo (1 minute, 1080p)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)**: upload, live receipt reading, a friend claiming from a phone, splitting, settling up, and the roommate features. The people and the receipt are made up; the scan is a real one. The video shows the earlier design; the screenshots below show the current one.
+**[Watch the full demo (1 minute, 1080p)](https://cdn.jsdelivr.net/gh/BhavyaPatel19/billsplit@2e4c3e0/docs/images/demo.mp4)**: upload, live receipt reading, a friend claiming from a phone, splitting, settling up, and the roommate features. The people and receipt are fictional. The video shows an earlier design; the screenshots below are current.
 
-## Why another bill splitter
+## Overview
 
-Existing apps make you type every line and spread tax and tip evenly. BillSplit:
-
-- reads the receipt photo and turns it into editable line items with confidence scores;
-- lets each item be split equally, by exact amount, by percentage, or by shares, with tax, tip, discounts and fees allocated **proportionally** to what each person actually had;
-- lets friends without an account claim their items from a link, and merges those placeholder people into real accounts when they join;
-- keeps every receipt searchable, simplifies debts to the fewest transfers, and adds roommate features (recurring rent and utilities, room-weighted rent, away-day proration, move-out report).
+- **Receipt scanning:** a photo becomes editable line items with confidence scores.
+- **Itemized splitting:** each item can be split equally, by exact amount, by percentage or by shares. Tax, tip, discounts and fees are allocated **in proportion** to what each person had.
+- **Guest access:** friends claim their items from a link without an account. Their placeholder is merged into a real account if they join later.
+- **Settlement:** debts are simplified to reduce the number of transfers.
+- **Shared households:** recurring rent and utilities, room-weighted rent, proration for days away and a move-out report.
 
 ## Features
 
@@ -35,7 +34,7 @@ Existing apps make you type every line and spread tax and tip evenly. BillSplit:
 
 ## Screenshots
 
-The app uses a warm "ink and paper" look: your balance prints on a receipt slip, each group has tabs for Expenses, Summary, Ask AI, Insights and Report, and dark mode follows your system. The people and amounts below are made up.
+Each group has tabs for Expenses, Summary, Ask AI, Insights and Report. Dark mode follows the system setting. The people and amounts shown are fictional.
 
 ![Dashboard: a receipt slip with what you're owed and what you owe, next to your groups sorted by urgency](docs/images/dashboard.png)
 
@@ -66,7 +65,7 @@ flowchart LR
   A -->|rates| FX[ECB rates]
 ```
 
-One ARM EC2 host runs the whole stack with Docker Compose. Why that and not a managed service per piece: [ADR 0002](docs/adr/0002-single-ec2-compose.md).
+One ARM EC2 host runs the whole stack with Docker Compose. The rationale is in [ADR 0002](docs/adr/0002-single-ec2-compose.md).
 
 ## Design decisions
 
@@ -81,10 +80,10 @@ One ARM EC2 host runs the whole stack with Docker Compose. Why that and not a ma
 | Suite                          |   Tests | What it covers                                                                                                  |
 | ------------------------------ | ------: | --------------------------------------------------------------------------------------------------------------- |
 | split-engine                   |     155 | Splits, allocation, proration, FX conversion; fast-check property tests (exact sums, one-cent bounds)           |
-| api                            |     233 | Every route against real Postgres (Testcontainers): authorization, idempotency, concurrency, merges, two-factor |
-| web                            |      70 | Form drafts, CSP, money and rate formatting                                                                     |
+| api                            |     283 | Every route against real Postgres (Testcontainers): authorization, idempotency, concurrency, merges, two-factor |
+| web                            |     201 | Form drafts, CSP, money and rate formatting                                                                     |
 | worker, ocr, observability, db |      55 | Receipt pipeline, OCR parsing, PII scrubbing, migrations                                                        |
-| e2e (Playwright)               | 2 specs | Sign-up to settle-up with a guest claim; two-factor and passkey sign-in                                         |
+| e2e (Playwright)               | 3 specs | Sign-up to settle-up with a guest claim; leaving an expense; two-factor and passkey sign-in                     |
 | load (k6)                      |   smoke | 5 users for 1 minute: p95 82 ms locally, 0% errors                                                              |
 
 `pnpm check` runs lint, typecheck and the unit and integration suites; CI also boots the production images and runs the e2e and load tests against them.
@@ -133,7 +132,7 @@ End-to-end and load tests run against a stack that is already up (CI boots the p
 
 ```bash
 pnpm --filter @billsplit/e2e exec playwright install chromium   # once
-pnpm e2e            # Playwright: sign-up to settle-up, two-factor and passkeys
+pnpm e2e            # Playwright end-to-end tests
 pnpm load:smoke     # k6 in Docker: 5 users for 1 minute, p95 < 500 ms, errors < 1%
 ```
 
@@ -155,12 +154,6 @@ To run the production images locally instead:
 ```bash
 pnpm docker:app   # http://localhost:3000, mail at http://localhost:8025
 ```
-
-## Roadmap
-
-All seven sprints are done: scaffold and CI; accounts, groups and invites; the split engine and settle-up; receipts and OCR; guest claims and notifications; household mode; search, insights, multi-currency, security and observability.
-
-The app is live on AWS, with nightly database backups and a weekly restore check.
 
 ## License
 
