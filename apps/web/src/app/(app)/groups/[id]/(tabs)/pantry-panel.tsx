@@ -140,7 +140,7 @@ export function PantryPanel({ group, initial }: { group: GroupDetail; initial: P
             aria-label="Describe the shop"
           />
           {form.lines.map((l) => (
-            <div key={l.key} className="grid grid-cols-[1fr_7rem_auto] gap-2">
+            <div key={l.key} className="grid grid-cols-[minmax(0,1fr)_7rem_auto] gap-2">
               <input
                 className={inputClass}
                 placeholder="Milk ×6"

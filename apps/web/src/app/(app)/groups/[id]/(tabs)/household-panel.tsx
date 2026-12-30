@@ -173,8 +173,8 @@ export function HouseholdPanel({
                   </Button>
                 ) : null}
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <label className="flex flex-col gap-0.5 text-[11px] text-slate">
+              <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:grid-cols-3">
+                <label className="flex flex-col gap-0.5 text-[11px] text-slate min-[400px]:col-span-2 sm:col-span-1">
                   Room weight
                   <input
                     inputMode="decimal"
@@ -240,7 +240,7 @@ export function HouseholdPanel({
         ) : (
           <p className="text-xs text-slate">No trips yet.</p>
         )}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
           {isOwner ? (
             <select
               className={inputClass}

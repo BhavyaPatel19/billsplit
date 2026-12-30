@@ -29,7 +29,7 @@ export default async function SettingsPage() {
     .join("");
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
       {/* Like a phone's settings: who you are on top, then a short list of places to go. */}
       <aside className="flex flex-col gap-6 lg:sticky lg:top-8 lg:self-start">
         <h1 className="text-4xl font-semibold tracking-[-0.03em]">Settings</h1>

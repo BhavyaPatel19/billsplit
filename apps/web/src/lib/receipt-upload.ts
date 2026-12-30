@@ -7,6 +7,7 @@ import {
   type ReceiptContentType,
 } from "@billsplit/contracts";
 import { api } from "./api-client";
+import { shrinkPhoto } from "./shrink-photo";
 
 export type UploadStage = "starting" | "uploading" | "confirming";
 
@@ -63,16 +64,20 @@ export function validateReceiptFile(
 }
 
 /**
- * Three-step presigned receipt upload:
+ * Three-step presigned receipt upload, after shrinking large photos on the device:
  * 1. Create the receipt record and get a signed PUT URL + headers from the API.
  * 2. PUT the file directly to object storage with the returned headers.
  * 3. Confirm the upload with the API so the worker can process it.
  */
 export async function uploadReceiptFile(
   groupId: string,
-  file: File,
+  original: File,
   deps: UploadReceiptDeps = {},
 ): Promise<Receipt> {
+  deps.onStageChange?.("starting");
+  const file = await shrinkPhoto(original, {
+    accepted: resolveReceiptContentType(original) !== null,
+  });
   const checked = validateReceiptFile(file);
   if (!checked.ok) {
     throw new Error(checked.error);
@@ -81,7 +86,6 @@ export async function uploadReceiptFile(
   const callApi = deps.request ?? api;
   const putFetch = deps.putFetch ?? globalThis.fetch;
 
-  deps.onStageChange?.("starting");
   const { receipt, upload } = await callApi(
     `/groups/${groupId}/receipts`,
     CreateReceiptResponseSchema,

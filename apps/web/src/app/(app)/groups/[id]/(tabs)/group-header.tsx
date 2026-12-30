@@ -98,7 +98,7 @@ export function GroupHeader({ group }: { group: GroupDetail }) {
     <header className="flex flex-col gap-4 print:hidden">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-1 self-start text-sm text-slate hover:text-ink"
+        className="inline-flex items-center gap-1 self-start text-sm text-slate hover:text-ink pointer-coarse:min-h-11"
       >
         <ArrowLeft className="size-4" aria-hidden /> All groups
       </Link>

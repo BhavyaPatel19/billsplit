@@ -121,6 +121,19 @@ body {
   @apply min-h-screen bg-paper text-ink antialiased;
 }
 
+/*
+ * iOS Safari zooms the page when a field with text under 16px gets focus. On touch screens every
+ * field is at least that; this is outside a layer so it wins over text-sm and friends. The two
+ * fields that are larger on purpose (the amount and the search box) keep their size.
+ */
+@media (pointer: coarse) {
+  input:not(.text-5xl, .text-xl),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* A paper receipt: torn zigzag top and bottom edges. */
 .receipt {
   --tooth: 10px;

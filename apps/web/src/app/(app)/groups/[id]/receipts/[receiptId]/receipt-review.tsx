@@ -228,7 +228,7 @@ export function ReceiptReview({
                 href={currentReceipt.imageUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline pointer-coarse:min-h-11"
               >
                 Open full image <ExternalLink className="size-3.5" aria-hidden />
               </a>
@@ -385,7 +385,7 @@ export function ReceiptReview({
                             )
                           }
                           className={cn(
-                            "rounded-full border-0 px-2 py-0.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-cobalt/25",
+                            "rounded-full border-0 px-2 py-0.5 text-xs font-medium pointer-coarse:min-h-11 pointer-coarse:px-3 focus:outline-none focus:ring-2 focus:ring-cobalt/25",
                             style.badge,
                           )}
                         >
@@ -397,7 +397,7 @@ export function ReceiptReview({
                           type="button"
                           onClick={() => removeLine(item.key)}
                           aria-label={`Remove item ${idx + 1}`}
-                          className="rounded p-1 text-slate hover:bg-line/70 hover:text-ink"
+                          className="inline-flex items-center justify-center rounded p-1 text-slate hover:bg-line/70 hover:text-ink pointer-coarse:size-11"
                         >
                           <Trash2 className="size-4" aria-hidden />
                         </button>

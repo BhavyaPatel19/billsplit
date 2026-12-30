@@ -37,7 +37,7 @@ export default async function NewExpensePage({
     <div className="flex flex-col gap-6">
       <Link
         href={`/groups/${group.id}`}
-        className="inline-flex items-center gap-1 text-sm text-slate hover:underline dark:text-slate"
+        className="inline-flex items-center gap-1 text-sm text-slate hover:underline dark:text-slate pointer-coarse:min-h-11"
       >
         <ArrowLeft className="size-4" aria-hidden /> {group.name}
       </Link>

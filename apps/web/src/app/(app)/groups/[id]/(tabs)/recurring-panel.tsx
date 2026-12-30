@@ -78,7 +78,7 @@ export function RecurringPanel({
         <h2 className="text-lg font-semibold">Recurring</h2>
         <Link
           href={`/groups/${group.id}/expenses/new`}
-          className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline pointer-coarse:min-h-11"
         >
           <Plus className="size-4" aria-hidden /> Add a repeating bill
         </Link>

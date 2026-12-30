@@ -36,14 +36,14 @@ export default async function ReviewReceiptPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/groups/${group.id}`}
-          className="inline-flex items-center gap-1 text-sm text-slate hover:underline dark:text-slate"
+          className="inline-flex items-center gap-1 text-sm text-slate hover:underline dark:text-slate pointer-coarse:min-h-11"
         >
           <ArrowLeft className="size-4" aria-hidden /> {group.name}
         </Link>
         {receipt.ocr ? (
           <Link
             href={`/groups/${group.id}/expenses/new?receiptId=${receipt.id}`}
-            className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-cobalt hover:underline pointer-coarse:min-h-11"
           >
             Split items <ArrowRight className="size-4" aria-hidden />
           </Link>

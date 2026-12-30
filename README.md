@@ -21,17 +21,18 @@ Existing apps make you type every line and spread tax and tip evenly. BillSplit:
 
 ## Features
 
-| Area                     | What it does                                                                                                                                                                                  |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Receipts                 | Photo upload straight to S3 (presigned), Claude vision OCR in a background worker (a small model first, a larger one only for doubtful reads), review editor, demo mode and a daily scan cap  |
-| Splitting                | Equal, exact, percentage, shares and "a bite of" splits; tax, tip, fees and discounts follow what each person had; integer cents with largest-remainder rounding                              |
-| Friends without accounts | Claim links (no sign-up), live claims over SSE, placeholders that merge into real accounts with an audit log                                                                                  |
-| Settling up              | Balances, fewest-transfers settle-up plan, payments, activity feed, emails and weekly reminders with one-click unsubscribe                                                                    |
-| Household                | Recurring bills with pause, skip and catch-up; rent by room weight and days living there; utilities by days at home; shared pantry; move-out report (page, CSV, PDF)                          |
-| Search and insights      | Full-text search over expenses and receipt items; monthly totals per person and category                                                                                                      |
-| Multi-currency           | Bills in any currency, converted once with the day's ECB rate stored on the expense, so balances never drift                                                                                  |
-| Security                 | Argon2id passwords, email verification, TOTP two-factor with backup codes, passkeys, breached-password check, per-IP rate limits, nonce-based CSP, device list, data export, account deletion |
-| Operations               | Optional Sentry with PII scrubbing, request ids, CloudWatch alarms, nightly backups with a weekly automated restore check, a runbook                                                          |
+| Area                     | What it does                                                                                                                                                                                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Receipts                 | Photo from the camera or library, shrunk on the device and uploaded straight to S3 (presigned), Claude vision OCR in a background worker (a small model first, a larger one only for doubtful reads), review editor, demo mode and a daily scan cap |
+| Splitting                | Equal, exact, percentage, shares and "a bite of" splits; tax, tip, fees and discounts follow what each person had; integer cents with largest-remainder rounding                                                                                    |
+| Friends without accounts | Claim links (no sign-up), live claims over SSE, placeholders that merge into real accounts with an audit log                                                                                                                                        |
+| Settling up              | Balances, fewest-transfers settle-up plan, payments, activity feed, emails and weekly reminders with one-click unsubscribe                                                                                                                          |
+| Household                | Recurring bills with pause, skip and catch-up; rent by room weight and days living there; utilities by days at home; shared pantry; move-out report (page, CSV, PDF)                                                                                |
+| Search and insights      | Full-text search over expenses and receipt items; monthly totals per person and category                                                                                                                                                            |
+| Multi-currency           | Bills in any currency, converted once with the day's ECB rate stored on the expense, so balances never drift                                                                                                                                        |
+| Phone                    | Installs to the home screen and opens full screen; touch-sized buttons and fields                                                                                                                                                                   |
+| Security                 | Argon2id passwords, email verification, TOTP two-factor with backup codes, passkeys, breached-password check, per-IP rate limits, nonce-based CSP, device list, data export, account deletion                                                       |
+| Operations               | Optional Sentry with PII scrubbing, request ids, CloudWatch alarms, nightly backups with a weekly automated restore check, a runbook                                                                                                                |
 
 ## Screenshots
 

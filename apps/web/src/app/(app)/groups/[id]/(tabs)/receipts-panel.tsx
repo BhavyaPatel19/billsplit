@@ -273,7 +273,7 @@ export function ReceiptsPanel({
         <Card className="flex flex-col items-center gap-2 py-8 text-center text-sm text-slate">
           <ReceiptIcon className="size-7 text-slate" aria-hidden />
           {uploadsEnabled
-            ? "No receipts uploaded yet. Snap or upload a JPEG, PNG, or WebP photo (up to 10 MB)."
+            ? "No receipts uploaded yet. Take a photo, or choose one from your library."
             : "No receipts yet. Add a sample above to see how scanning works."}
         </Card>
       ) : (
@@ -282,7 +282,10 @@ export function ReceiptsPanel({
             const meta = STATUS_META[r.status];
             const StatusIcon = meta.Icon;
             return (
-              <li key={r.id} className="flex items-center justify-between gap-4 px-4 py-3">
+              <li
+                key={r.id}
+                className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
                 <div className="flex min-w-0 items-center gap-3">
                   {r.thumbnailUrl ? (
                     // Presigned S3/RustFS URLs vary per host and expire in 5m, so bypass next/image.
@@ -347,18 +350,18 @@ export function ReceiptsPanel({
                     ) : null}
                   </div>
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-1 sm:gap-x-3">
                   {r.ocr ? (
                     <>
                       <Link
                         href={`/groups/${group.id}/receipts/${r.id}`}
-                        className="text-xs font-medium text-slate hover:underline"
+                        className="inline-flex items-center text-xs font-medium text-slate hover:underline pointer-coarse:min-h-11"
                       >
                         {r.status === "needs_review" ? "Fix & review" : "Review"}
                       </Link>
                       <Link
                         href={`/groups/${group.id}/expenses/new?receiptId=${r.id}`}
-                        className="rounded-md bg-credit px-2.5 py-1 text-xs font-medium text-white hover:bg-credit/90"
+                        className="inline-flex items-center rounded-md bg-credit px-2.5 py-1 text-xs font-medium text-white hover:bg-credit/90 pointer-coarse:min-h-11 pointer-coarse:px-4"
                       >
                         Split items
                       </Link>
@@ -369,7 +372,7 @@ export function ReceiptsPanel({
                       href={r.imageUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline pointer-coarse:min-h-11"
                     >
                       View <ExternalLink className="size-3.5" aria-hidden />
                     </a>

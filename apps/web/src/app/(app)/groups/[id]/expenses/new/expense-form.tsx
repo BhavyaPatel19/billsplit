@@ -273,7 +273,7 @@ export function ExpenseForm({
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 <Link
                   href={`/groups/${group.id}/receipts/${initialReceipt.id}`}
-                  className="font-medium text-cobalt hover:underline"
+                  className="inline-flex items-center font-medium text-cobalt hover:underline pointer-coarse:min-h-11"
                 >
                   Review receipt
                 </Link>
@@ -282,7 +282,7 @@ export function ExpenseForm({
                     href={initialReceipt.imageUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-slate hover:underline dark:text-slate"
+                    className="inline-flex items-center gap-1 text-slate hover:underline dark:text-slate pointer-coarse:min-h-11"
                   >
                     Image <ExternalLink className="size-3.5" aria-hidden />
                   </a>
@@ -439,7 +439,7 @@ export function ExpenseForm({
                 aria-selected={draft.mode === mode}
                 onClick={() => set({ mode })}
                 className={cn(
-                  "flex-1 rounded-md px-3 py-1.5 font-medium",
+                  "flex-1 rounded-md px-3 py-1.5 font-medium pointer-coarse:min-h-11",
                   draft.mode === mode ? "bg-surface" : "text-slate",
                 )}
               >
@@ -485,7 +485,7 @@ export function ExpenseForm({
                     set({ household: on ? { on: true, split: null } : { on: false, split: null } })
                   }
                   className={cn(
-                    "flex-1 rounded-md px-3 py-1.5 font-medium",
+                    "flex-1 rounded-md px-3 py-1.5 font-medium pointer-coarse:min-h-11",
                     householdOn === on ? "bg-surface" : "text-slate",
                   )}
                 >
@@ -517,8 +517,9 @@ export function ExpenseForm({
           <>
             {draft.lines.map((line, i) => (
               <Card key={line.key} className="flex flex-col gap-3">
-                <div className="grid grid-cols-[1fr_7rem_4rem_auto] items-end gap-2">
-                  <label className="flex flex-col gap-1 text-xs font-medium text-slate">
+                {/* On a phone the name takes the first row, so it has room to be read. */}
+                <div className="grid grid-cols-[minmax(0,1fr)_4rem_auto] items-end gap-2 sm:grid-cols-[1fr_7rem_4rem_auto]">
+                  <label className="col-span-full flex flex-col gap-1 text-xs font-medium text-slate sm:col-span-1">
                     Item
                     <input
                       className={inputClass}
@@ -901,7 +902,7 @@ function SplitEditor({
               aria-pressed={on}
               onClick={() => toggle(pid)}
               className={cn(
-                "rounded-full border px-3 py-1 text-sm transition-colors",
+                "rounded-full border px-3 py-1 text-sm transition-colors pointer-coarse:min-h-11",
                 on ? "border-ink bg-ink text-paper" : "border-line text-slate hover:border-slate",
               )}
             >
@@ -915,7 +916,7 @@ function SplitEditor({
               type="button"
               onClick={() => applyPeople(everyone)}
               className={cn(
-                "rounded px-2 py-0.5 text-xs font-medium transition-colors",
+                "rounded px-2 py-0.5 text-xs font-medium transition-colors pointer-coarse:min-h-11 pointer-coarse:px-3",
                 allSelected ? "bg-ink text-paper" : "text-slate hover:bg-line/60 dark:text-slate",
               )}
             >
@@ -926,7 +927,7 @@ function SplitEditor({
                 type="button"
                 onClick={() => applyPeople([meId])}
                 className={cn(
-                  "rounded px-2 py-0.5 text-xs font-medium transition-colors",
+                  "rounded px-2 py-0.5 text-xs font-medium transition-colors pointer-coarse:min-h-11 pointer-coarse:px-3",
                   onlyMeSelected
                     ? "bg-ink text-paper"
                     : "text-slate hover:bg-line/60 dark:text-slate",
@@ -945,7 +946,7 @@ function SplitEditor({
             type="button"
             onClick={() => setKind(k)}
             className={cn(
-              "rounded px-2 py-1",
+              "rounded px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3",
               draft.kind === k
                 ? "bg-ink text-paper"
                 : "text-slate hover:bg-line/60 dark:text-slate",

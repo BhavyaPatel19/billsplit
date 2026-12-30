@@ -95,7 +95,7 @@ export default async function ExpensePage({
     <div className="flex flex-col gap-8">
       <Link
         href={`/groups/${group.id}`}
-        className="inline-flex items-center gap-1 self-start text-sm text-slate hover:text-ink"
+        className="inline-flex items-center gap-1 self-start text-sm text-slate hover:text-ink pointer-coarse:min-h-11"
       >
         <ArrowLeft className="size-4" aria-hidden /> {group.name}
       </Link>

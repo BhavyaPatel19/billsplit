@@ -87,7 +87,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   return (
     <div className="flex flex-col gap-8">
       {/* Wide screens: the slip and the balances sit side by side instead of leaving a gap. */}
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <BalanceSlip
           label={`Your balance in ${group.name}`}
           lead={myBalance > 0 ? "You're owed" : myBalance < 0 ? "You owe" : "You're settled up"}
@@ -140,7 +140,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         <BalancesPanel group={group} balances={balances} />
       </div>
 
-      <section className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-8">
           {/* Scanning a receipt is the main way in, so it sits above the list. */}
           <ReceiptsPanel

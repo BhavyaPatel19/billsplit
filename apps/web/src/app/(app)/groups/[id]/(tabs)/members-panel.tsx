@@ -127,7 +127,7 @@ export function MembersPanel({ group }: { group: GroupDetail }) {
         ))}
       </ul>
       <form onSubmit={addPlaceholder} noValidate className="flex items-end gap-2">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Field
             label="Add someone without an account"
             placeholder="Rahul"
